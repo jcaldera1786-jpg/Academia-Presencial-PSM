@@ -294,7 +294,7 @@
             }
 
         // ====================================================
-        // NIVEL 3: AVANZADO (Racha 20 a 29)
+        // NIVEL 3: AVANZADO - ESTEQUIOMETRÍA Y NEUTRALIZACIÓN (Racha 20 a 29)
         // ====================================================
         } else if (rachaPerfecta < 30) {
             do { tipo = Math.floor(Math.random() * 3); } while (historialTipos.includes(tipo));
@@ -302,45 +302,63 @@
             if(historialTipos.length > 2) historialTipos.shift();
 
             if(tipo === 0) {
-                const v1_din = parseFloat((Math.random()*150 + 50).toFixed(0));
-                const v2_din = parseFloat((Math.random()*150 + 100).toFixed(0));
-                const v3_din = parseFloat((Math.random()*200 + 150).toFixed(0));
+                // Neutralización Ácido-Base con variables dinámicas
+                const v_ac = parseFloat((Math.random() * 80 + 120).toFixed(1));   // 120 - 200 mL
+                const m_ac = parseFloat((Math.random() * 0.3 + 0.25).toFixed(2)); // 0.25 - 0.55 M
+                const v_bas = parseFloat((Math.random() * 100 + 200).toFixed(1)); // 200 - 300 mL
+                const m_bas = parseFloat((Math.random() * 0.4 + 0.40).toFixed(2));// 0.40 - 0.80 M
                 
-                const c1_din = conc; 
-                const c2_molar = parseFloat((conc * 1.2).toFixed(2)); 
-                const c2_normal_texto = parseFloat((c2_molar * comp.v).toFixed(2));
-                const c3_din = parseFloat((Math.random()*0.2 + 0.1).toFixed(2)); 
+                const v_tot_l = (v_ac + v_bas) / 1000;
+                const moles_h = (v_ac / 1000) * m_ac * 2; // H2SO4 aporta 2 H+
+                const moles_oh = (v_bas / 1000) * m_bas;   // NaOH aporta 1 OH-
+                
+                if (moles_h > moles_oh) {
+                    const h_excess = (moles_h - moles_oh) / v_tot_l;
+                    metaVal = parseFloat(h_excess.toFixed(4));
+                    texto = `<b>[NIVEL 3 - NEUTRALIZACIÓN ÁCIDO-BASE]</b> Se mezclan <b>${v_ac} mL</b> de ácido sulfúrico (\\(H_2SO_4\\)) <b>${m_ac} M</b> con <b>${v_bas} mL</b> de hidróxido de sodio (\\(NaOH\\)) <b>${m_bas} M</b> (Volumen total aditivo = ${(v_ac+v_bas).toFixed(1)} mL). Calcule la <b>concentración molar final de iones hidrógeno (\\(H^+\\))</b> sobrantes en la solución resultante.`;
+                } else {
+                    const oh_excess = (moles_oh - moles_h) / v_tot_l;
+                    metaVal = parseFloat(oh_excess.toFixed(4));
+                    texto = `<b>[NIVEL 3 - NEUTRALIZACIÓN ÁCIDO-BASE]</b> Se mezclan <b>${v_ac} mL</b> de ácido sulfúrico (\\(H_2SO_4\\)) <b>${m_ac} M</b> con <b>${v_bas} mL</b> de hidróxido de sodio (\\(NaOH\\)) <b>${m_bas} M</b> (Volumen total aditivo = ${(v_ac+v_bas).toFixed(1)} mL). Calcule la <b>concentración molar final de iones oxidrilo (\\(OH^-\\))</b> sobrantes en el reactor tras completarse la neutralización.`;
+                }
 
-                const moles1 = (v1_din / 1000) * c1_din;
-                const moles2 = (v2_din / 1000) * c2_molar;
-                const moles3 = (v3_din / 1000) * c3_din;
-                
-                const vol_total_litros = (v1_din + v2_din + v3_din) / 1000;
-                const molaridad_total = (moles1 + moles2 + moles3) / vol_total_litros;
-                
-                metaVal = parseFloat((molaridad_total * comp.v).toFixed(3));
-
-                texto = `<b>[NIVEL 3 - UNIDADES MIXTAS]</b> Se unifican tres remanentes líquidos de <b>\\(${comp.n}\\)</b>: <b>${v1_din} mL</b> a <b>${c1_din} M</b>, <b>${v2_din} mL</b> a <b>${c2_normal_texto} N</b> y <b>${v3_din} mL</b> a <b>${c3_din} M</b>. Sabiendo que el analito transfiere sus ${comp.v} equivalentes/mol, halle la <b>Normalidad (N) definitiva</b> de la mezcla (Volúmenes aditivos).`;
-            
             } else if(tipo === 1) {
-                const v1_din = parseFloat((Math.random()*100 + 150).toFixed(0)); const v2_din = parseFloat((Math.random()*150 + 250).toFixed(0));
-                const m1_din = parseFloat((Math.random()*1.0 + 1.5).toFixed(1)); const m2_din = parseFloat((Math.random()*0.4 + 0.3).toFixed(1));
-                const factor_contraccion = parseFloat((Math.random()*0.03 + 0.95).toFixed(3));
-                const vol_final_real = parseFloat(((v1_din + v2_din) * factor_contraccion).toFixed(0));
-                const moles_totales = ((v1_din/1000) * m1_din) + ((v2_din/1000) * m2_din);
-                metaVal = parseFloat((moles_totales / (vol_final_real / 1000)).toFixed(3));
-                texto = `<b>[NIVEL 3 - MEZCLA REALISTA NO ADITIVA]</b> Un proceso integra <b>${v1_din} mL</b> de <b>\\(${comp.n}\\)</b> <b>${m1_din} M</b> con <b>${v2_din} mL</b> al <b>${m2_din} M</b>. Debido a contracciones intermoleculares, el volumen real final medido en los sensores de planta es de exactamente <b>${vol_final_real} mL</b>. Determine la <b>Molaridad (M) real terminal</b>.`;
+                // Precipitación iónica con variables dinámicas
+                const v_na = parseFloat((Math.random() * 100 + 150).toFixed(1)); // 150 - 250 mL
+                const m_na = parseFloat((Math.random() * 0.15 + 0.20).toFixed(2));// 0.20 - 0.35 M
+                const v_ca = parseFloat((Math.random() * 100 + 200).toFixed(1)); // 200 - 300 mL
+                const m_ca = parseFloat((Math.random() * 0.15 + 0.15).toFixed(2));// 0.15 - 0.30 M
+                const v_tot_l = (v_na + v_ca) / 1000;
+
+                // Reacción: 2 Na3PO4 + 3 CaCl2 -> Ca3(PO4)2 (s) + 6 NaCl
+                const moles_na3po4 = (v_na / 1000) * m_na;
+                const moles_cacl2 = (v_ca / 1000) * m_ca;
+                
+                // Determinación de limitante
+                let ca_residual = 0;
+                if ((moles_na3po4 / 2) < (moles_cacl2 / 3)) {
+                    // Na3PO4 es limitante, todo el PO4 se consume, sobra Ca2+
+                    const moles_ca_consumidos = moles_na3po4 * (3 / 2);
+                    ca_residual = (moles_cacl2 - moles_ca_consumidos) / v_tot_l;
+                } else {
+                    // CaCl2 es limitante, todo el Ca2+ se consume por completo
+                    ca_residual = 0.000;
+                }
+                metaVal = parseFloat(ca_residual.toFixed(4));
+                texto = `<b>[NIVEL 3 - PRECIPITACIÓN DE FOSFATOS]</b> Se mezclan <b>${v_na} mL</b> de fosfato de sodio (\\(Na_3PO_4\\)) <b>${m_na} M</b> con <b>${v_ca} mL</b> de cloruro de calcio (\\(CaCl_2\\)) <b>${m_ca} M</b> para precipitar fosfato de calcio \\(Ca_3(PO_4)_2(s)\\). Considerando volúmenes aditivos (${(v_na+v_ca).toFixed(1)} mL), determine la <b>concentración molar de iones calcio residuales (\\(Ca^{2+}\\))</b> tras completarse la precipitación.`;
+
             } else {
-                const densidad_sol = parseFloat((Math.random()*0.15 + 1.12).toFixed(2));
-                const porcentaje_masa = parseFloat((Math.random()*15 + 20).toFixed(0));
-                const moles_soluto = (porcentaje_masa * 10) / comp.mm;
-                const masa_solvente_kg = (1000 - (porcentaje_masa * 10)) / 1000;
-                metaVal = parseFloat((moles_soluto / masa_solvente_kg).toFixed(2));
-                texto = `<b>[NIVEL 3 - CONVERSIÓN DE UNIDADES]</b> Un flujo continuo alimenta un reactor con una corriente líquida de <b>\\(${comp.n}\\)</b> concentrada al <b>${porcentaje_masa}% p/p</b> con una densidad volumétrica de ${densidad_sol} g/mL. Determine la <b>Molalidad (m, mol/kg) real</b> de dicha disolución. (PM = ${comp.mm} g/mol).`;
+                // Densidad y Composición con variación aleatoria
+                const dens = parseFloat((Math.random() * 0.15 + 1.08).toFixed(3)); // 1.080 - 1.230 g/mL
+                const pct = parseFloat((Math.random() * 12 + 15).toFixed(1));     // 15.0% - 27.0 % m/m
+                const pm_sol = 58.44; // NaCl
+                const molaridad_calc = ((pct * 10) * dens) / pm_sol;
+                metaVal = parseFloat(molaridad_calc.toFixed(2));
+                texto = `<b>[NIVEL 3 - DENSIDAD Y COMPOSICIÓN]</b> Una solución comercial de \\(NaCl\\) al <b>${pct}% m/m</b> presenta una densidad de <b>${dens} g/mL</b> (PM = 58,44 g/mol). Determine la <b>Molaridad (M)</b> efectiva de esta solución industrial.`;
             }
 
         // ====================================================
-        // NIVEL 4: EXPERTO - CONTROL COLIGATIVO (Racha 30 a 49)
+        // NIVEL 4: EXPERTO - GASES REALES Y VAN DER WAALS (Racha 30 a 49)
         // ====================================================
         } else if (rachaPerfecta < 50) {
             do { tipo = Math.floor(Math.random() * 3); } while (historialTipos.includes(tipo));
@@ -348,49 +366,43 @@
             if(historialTipos.length > 2) historialTipos.shift();
 
             if(tipo === 0) {
-                const masa_bruta_pesada = parseFloat((Math.random() * 10 + 25).toFixed(1)); 
-                const masa_agua_crioscopia = 400; 
-                const pureza_teorica_aleatoria = parseFloat((Math.random() * 12 + 83).toFixed(0)); 
+                // Ecuación de Van der Waals con variaciones estocásticas
+                const n_g = parseFloat((Math.random() * 1.5 + 1.5).toFixed(1));   // 1.5 - 3.0 moles
+                const T_g = parseFloat((Math.random() * 50 + 280).toFixed(0));    // 280 - 330 K
+                const V_g = parseFloat((Math.random() * 3.0 + 4.0).toFixed(1));   // 4.0 - 7.0 Litros
+                const a_vdW = 3.592; const b_vdW = 0.04267; const R_gas = 0.0821; // CO2
                 
-                const masa_pura_real = masa_bruta_pesada * (pureza_teorica_aleatoria / 100);
-                const moles_reales_crioscopia = masa_pura_real / comp.mm;
-                const molalidad_experimental = moles_reales_crioscopia / (masa_agua_crioscopia / 1000);
-                const Kc_agua = 1.86;
-                const delta_Tc_experimental = parseFloat((comp.i * molalidad_experimental * Kc_agua).toFixed(3));
-       
-                const v_aforo_planta = parseFloat((Math.random() * 200 + 300).toFixed(0)); 
-                const c_solucion_deseada = parseFloat((Math.random() * 0.2 + 0.2).toFixed(2)); 
-                
-                const masa_pura_necesaria_aforo = c_solucion_deseada * (v_aforo_planta / 1000) * comp.mm;
-                const masa_bruta_final_requerida = masa_pura_necesaria_aforo / (pureza_teorica_aleatoria / 100);
-                
-                metaVal = parseFloat(masa_bruta_final_requerida.toFixed(2));
-                
-                texto = '<b>[NIVEL 4 - DIAGNÓSTICO COLIGATIVO DE PUREZA]</b> En los laboratorios de control de ZUFORCA, se disolvió una muestra cruda de <b>' + masa_bruta_pesada + ' g</b> de <b>\\(' + comp.n + '\\)</b> en <b>400 g de agua destilada</b> para verificar su degradación. El ensayo crioscópico experimental registró un valor absoluto de descenso térmico de <b>\\(\\Delta T_c = ' + delta_Tc_experimental + '\\text{ }^{\\circ}\\text{C}\\)</b>.<br>Determine primero la <b>pureza real (%)</b> de la materia prima (\\(K_c = 1.86\\text{ }^{\\circ}\\text{C/m}\\)). Posteriormente, calcule cuántos <b>gramos brutos</b> de ese mismo lote de materia prima degradada se deben pesar para formular un aforo neto de <b>' + v_aforo_planta + ' mL</b> a una concentración industrial exacta de <b>' + c_solucion_deseada + ' M</b>. (MM = ' + comp.mm + ' g/mol).';
+                const P_real = ((n_g * R_gas * T_g) / (V_g - n_g * b_vdW)) - ((Math.pow(n_g, 2) * a_vdW) / Math.pow(V_g, 2));
+                metaVal = parseFloat(P_real.toFixed(2));
+                texto = `<b>[NIVEL 4 - GASES REALES: VAN DER WAALS]</b> Calcule la presión (en atm) ejercida por <b>${n_g} moles de dióxido de carbono (\\(CO_2\\))</b> confinados en un reactor de <b>${V_g} Litros</b> a <b>${T_g} K</b>, empleando la ecuación de Van der Waals. 
+                <br><i>Constantes para el \\(CO_2\\):</i> \\(a = 3,592\\text{ L}^2\\cdot\\text{atm/mol}^2\\), \\(b = 0,04267\\text{ L/mol}\\).`;
 
             } else if(tipo === 1) {
-                const f1 = parseFloat((Math.random()*5 + 5).toFixed(1));
-                const f2 = parseFloat((Math.random()*8 + 8).toFixed(1));
-                const m1 = parseFloat((Math.random()*0.2 + 0.2).toFixed(2));
-                const m2 = parseFloat((Math.random()*0.1 + 0.08).toFixed(2));
+                // Crioscopía Industrial con variación de masas
+                const masa_soluto = parseFloat((Math.random() * 2.5 + 3.0).toFixed(2)); // 3.0 - 5.5 g
+                const masa_benceno = parseFloat((Math.random() * 40 + 100).toFixed(1)); // 100 - 140 g
+                const Tf_zero = 5.50; const Tf_exp = parseFloat((Math.random() * 0.8 + 3.8).toFixed(2)); // 3.8 - 4.6 °C
+                const Kf = 5.12;
                 
-                metaVal = parseFloat((((f1*m1) + (f2*m2)) / (f1 + f2)).toFixed(3));
-                
-                texto = '<b>[NIVEL 4 - DINÁMICA DE FLUJOS]</b> Una unidad estabilizadora continua acopla en régimen permanente dos corrientes de alimentación del reactivo industrial <b>\\(' + comp.n + '\\)</b>. Corriente A: <b>' + f1 + ' L/min</b> calibrada a <b>' + m1 + ' M</b>. Corriente B: <b>' + f2 + ' L/min</b> calibrada a <b>' + m2 + ' M</b>. Calcule la <b>Molaridad (M) terminal permanente</b> del flujo unificado de descarga.';
-            
-            } else {
-                const v1 = parseFloat((Math.random()*30 + 30).toFixed(0)); 
-                const v2 = parseFloat((Math.random()*40 + 50).toFixed(0)); 
-                const c1 = parseFloat((Math.random()*0.3 + 0.4).toFixed(2)); 
-                const c2 = parseFloat((Math.random()*0.2 + 0.1).toFixed(2)); 
-                const v_aforo = 1.0; 
-                
-                const moles_totales = (v1*c1 + v2*c2) / 1000;
-                metaVal = parseFloat((moles_totales / v_aforo).toFixed(4));
-                
-                texto = '<b>[NIVEL 4 - BALANCES MULTI-CORRIENTE]</b> En un nodo mezclador de la planta se interceptan dos corrientes operativas de <b>\\(' + comp.n + '\\)</b>: un volumen de <b>' + v1 + ' mL</b> a una concentración de <b>' + c1 + ' M</b> y un volumen de <b>' + v2 + ' mL</b> a una concentración de <b>' + c2 + ' M</b>. El caudal conjunto se transfiere a un tanque pulmón y se afora con agua desionizada hasta completar un volumen operativo rígido de <b>1.0 Litro exacto</b>. Determine la <b>Molaridad (M) final</b> de despacho.';
-            }
+                const delta_T = Tf_zero - Tf_exp;
+                const molalidad = delta_T / Kf;
+                const moles = molalidad * (masa_benceno / 1000);
+                const mm_exp = masa_soluto / moles;
+                metaVal = parseFloat(mm_exp.toFixed(1));
+                texto = `<b>[NIVEL 4 - CRIOSCOPÍA INDUSTRIAL]</b> Se disuelven <b>${masa_soluto} g</b> de un compuesto orgánico no volátil en <b>${masa_benceno} g de benceno</b>. El punto de congelación desciende desde ${Tf_zero} °C hasta ${Tf_exp} °C (\\(K_f = 5,12^{\\circ}\\text{C}\\cdot\\text{kg/mol}\\)). Determine la <b>masa molar experimental (g/mol)</b> del soluto.`;
 
+            } else {
+                // Presión Osmótica con variación de temperatura y presión
+                const pi_osm = parseFloat((Math.random() * 2.5 + 6.5).toFixed(2)); // 6.5 - 9.0 atm
+                const T_celsius = parseFloat((Math.random() * 10 + 25).toFixed(0)); // 25 - 35 °C
+                const T_kelvin = T_celsius + 273.15;
+                const i_vh = 3.0; const R_val = 0.0821;
+                
+                const molaridad_iso = pi_osm / (i_vh * R_val * T_kelvin);
+                metaVal = parseFloat(molaridad_iso.toFixed(3));
+                texto = `<b>[NIVEL 4 - PRESIÓN OSMÓTICA BIOTECNOLÓGICA]</b> Calcule la molaridad (M) requerida de una solución de cloruro de calcio (\\(CaCl_2\\), \\(i = 3\\)) para que sea isotónica con un fluido celular que experimenta una presión osmótica de <b>${pi_osm} atm</b> a <b>${T_celsius} °C</b>.`;
+            }
+            
         // ====================================================
         // 🏆 ÉLITE DE SELECCIÓN: NIVEL 5 - ChemE-Bowl (Racha >= 50)
         // ====================================================
