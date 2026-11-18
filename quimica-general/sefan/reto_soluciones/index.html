@@ -642,35 +642,42 @@
         generar();
     }
     
-    async function validarAuditoria() {
+async function validarAuditoria() {
         const claveAcceso = prompt("SISTEMA DE CONTROL GENERAL ZUFORCA:\nIngrese clave de autenticación docente:");
         const CLAVE_MAESTRA = "LUZ2026"; 
 
         if (claveAcceso === CLAVE_MAESTRA) {
-            if (!datosUser || !datosUser.id) {
-                datosUser.nombre = "PROFESOR DOCTOR AUDITOR";
-                datosUser.id = "99999999";
+            // Menú de selección de nivel para pruebas docentes
+            const nivelDeseado = prompt("¡AUTORIZACIÓN CONCEDIDA, PROFESOR!\n¿A qué nivel desea saltar para auditar y probar?\n\n1: Básico (Molaridad/Normalidad)\n2: Intermedio (Pureza/Dilución)\n3: Avanzado (Neutralización/Precipitación)\n4: Experto (Gases Reales/Crioscopía)\n5: Élite (ChemE-Bowl / Teoría)\n\nIngrese un número del 1 al 5:");
+
+            let rachaObjetivo = 0;
+            if (nivelDeseado === "1") rachaObjetivo = 5;
+            else if (nivelDeseado === "2") rachaObjetivo = 15;
+            else if (nivelDeseado === "3") rachaObjetivo = 25;
+            else if (nivelDeseado === "4") rachaObjetivo = 35;
+            else if (nivelDeseado === "5") rachaObjetivo = 50;
+            else {
+                alert("Nivel no válido. Operación cancelada.");
+                return;
             }
+
+            // Asignar la racha temporalmente para forzar el nivel en pantalla
+            rachaPerfecta = rachaObjetivo;
+            if (nivelDeseado === "5") {
+                ejerciciosNivel5Completados = 25; // Simular certificado completo si entra al 5
+            }
+
+            // Refrescar interfaz con el rango del nivel seleccionado
+            actualizarInterfazRango();
+            ejercicioActual = 1;
+            aciertosIntento = 0;
+            historialTipos = [];
+
+            alert(`✅ Modo Auditoría Activo: Has ingresado al Nivel ${nivelDeseado} (${nivelActualLabel}). Generando problema de prueba...`);
             
-            if (datosUser.id !== "11282631") { 
-                const payloadAuditoria = {
-                    nombre: datosUser.nombre,
-                    id: datosUser.id,
-                    aciertos: 5,
-                    racha: 50,
-                    alertaAuditoria: "SÍ"
-                };
-                
-                try {
-                    await fetch(GOOGLE_SCRIPT_URL, { 
-                        method: 'POST', 
-                        mode: 'no-cors', 
-                        body: JSON.stringify(payloadAuditoria) 
-                    });
-                } catch(e) {
-                    console.error("Error al reportar auditoría", e);
-                }
-            }
+            // Generar el primer ejercicio del nivel seleccionado
+            generar();
+
         } else if (claveAcceso !== null) {
             alert("ACCESO RECHAZADO: Credenciales de seguridad inválidas.");
         }
