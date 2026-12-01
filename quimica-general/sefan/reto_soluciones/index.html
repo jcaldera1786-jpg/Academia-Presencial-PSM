@@ -536,15 +536,21 @@
                 exito = true;
             }
 } else {
-            const numerosEncontrados = texto.match(/\d+[.,]\d+|\d+/g) || [];
-            const tolerancia = metaVal === 0 ? 0.0005 : Math.abs(metaVal * 0.04);
-            numerosEncontrados.forEach(num => {
-                const n = parseFloat(num.replace(',', '.'));
-                if (!Number.isNaN(n) && Math.abs(n - metaVal) <= tolerancia) {
-                    exito = true;
-                }
-            });
+    const textoMinuscula = texto.toLowerCase();
+    const numerosEncontrados = texto.match(/\d+[.,]\d+|\d+/g) || [];
+    const tolerancia = metaVal === 0 ? 0.01 : Math.abs(metaVal * 0.04);
+
+    if (metaVal === 0 && /\bcero\b/.test(textoMinuscula)) {
+        exito = true;
+    }
+
+    numerosEncontrados.forEach(num => {
+        const n = parseFloat(num.replace(',', '.'));
+        if (!Number.isNaN(n) && Math.abs(n - metaVal) <= tolerancia) {
+            exito = true;
         }
+    });
+}
 
         fb.style.display = 'block';
         if(exito) {
