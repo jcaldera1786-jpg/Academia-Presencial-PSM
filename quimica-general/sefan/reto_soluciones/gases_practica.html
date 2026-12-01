@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrenamiento Nivel 4: Gases Reales y Propiedades Coligativas | PSM</title>
+    
+    <!-- Configuración MathJax -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.88);
+            --accent-gold: #f59e0b;
+            --accent-blue: #38bdf8;
+            --accent-teal: #14b8a6;
+            --accent-green: #22c55e;
+            --error: #f43f5e;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            isolation: isolate;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("https://jcaldera1786-jpg.github.io/Academia-Presencial-PSM/assets/psm.png");
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: 320px 320px;
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        header {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.35rem;
+            color: var(--accent-gold);
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .container {
+            width: 92%;
+            max-width: 820px;
+            margin: 1.5rem auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .stats-bar {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-gold);
+            border-radius: 10px;
+            padding: 0.9rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .badge-topic {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-gold);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 0.25rem 0.7rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #1e293b;
+            color: var(--text-muted);
+            border: 1px solid #334155;
+            padding: 0.45rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        .problem-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .enunciado-box {
+            background: rgba(15, 23, 42, 0.75);
+            border-left: 4px solid var(--accent-blue);
+            padding: 1.2rem;
+            border-radius: 8px;
+            font-size: 1.02rem;
+            line-height: 1.6;
+            margin-bottom: 1.3rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .num-input {
+            flex: 1 1 220px;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 2px solid #334155;
+            background: #0f172a;
+            color: #fff;
+            font-size: 1.05rem;
+            outline: none;
+        }
+
+        .num-input:focus {
+            border-color: var(--accent-gold);
+        }
+
+        .btn-primary {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0369a1, #075985);
+            transform: translateY(-1px);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn-next:hover {
+            background: linear-gradient(135deg, #b45309, #92400e);
+        }
+
+        .feedback-panel {
+            display: none;
+            margin-top: 1.2rem;
+            padding: 1.2rem;
+            border-radius: 10px;
+            line-height: 1.55;
+            font-size: 0.95rem;
+        }
+
+        .feedback-ok {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid var(--accent-green);
+            color: #86efac;
+        }
+
+        .feedback-err {
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid var(--error);
+            color: #fda4af;
+        }
+
+        .solution-steps {
+            margin-top: 0.9rem;
+            padding-top: 0.9rem;
+            border-top: 1px dashed rgba(255, 255, 255, 0.2);
+            color: var(--text-main);
+            font-size: 0.92rem;
+        }
+
+        .back-link {
+            color: var(--accent-teal);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 1.5rem 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>SEFAN — ENTRENADOR PRÁCTICO NIVEL 4</h1>
+    <p>Gases Reales (Van der Waals), Propiedades Coligativas y Balances Industriales | PSM</p>
+</header>
+
+<div class="container">
+    <!-- Barra de progreso de sesión -->
+    <div class="stats-bar">
+        <div>
+            <a href="https://jcaldera1786-jpg.github.io/Academia-Presencial-PSM/quimica-general/sefan/index.html" class="back-link">⬅ Volver al Portal SEFAN</a>
+        </div>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <span>Resueltos: <strong id="stat-total" style="color: var(--accent-blue);">0</strong></span>
+            <span>Aciertos: <strong id="stat-ok" style="color: var(--accent-green);">0</strong></span>
+            <button onclick="reiniciarContador()" style="background:none; border:1px solid #475569; color:#94a3b8; border-radius:4px; padding:2px 6px; font-size:0.75rem; cursor:pointer;">Reiniciar</button>
+        </div>
+    </div>
+
+    <!-- Selector de tema específico o aleatorio -->
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="setCategoria('ALL', this)">🎲 Todos los Temas (Aleatorio)</button>
+        <button class="filter-btn" onclick="setCategoria('VDW', this)">💨 Gases Reales (Van der Waals)</button>
+        <button class="filter-btn" onclick="setCategoria('CRIO', this)">❄️ Descenso Crioscópico</button>
+        <button class="filter-btn" onclick="setCategoria('OSM', this)">🧬 Presión Osmótica</button>
+        <button class="filter-btn" onclick="setCategoria('PUREZA', this)">🧪 Pureza Coligativa</button>
+        <button class="filter-btn" onclick="setCategoria('FLUJOS', this)">⚙️ Balances de Flujo</button>
+    </div>
+
+    <!-- Tarjeta principal del problema -->
+    <div class="problem-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <span class="badge-topic" id="tema-etiqueta">Cargando...</span>
+            <span style="font-size: 0.82rem; color: var(--text-muted);" id="unidad-esperada">Unidad: -</span>
+        </div>
+
+        <div class="enunciado-box" id="enunciado-texto"></div>
+
+        <div class="input-group">
+            <input type="number" step="any" id="respuesta-usuario" class="num-input" placeholder="Ingresa tu resultado numérico..." onkeypress="if(event.key==='Enter') verificar()">
+            <button class="btn-primary" id="btn-verificar" onclick="verificar()">Verificar Resultado ✔</button>
+        </div>
+
+        <div id="feedback-box" class="feedback-panel"></div>
+
+        <button class="btn-primary btn-next" id="btn-siguiente" onclick="generarProblema()">Generar Siguiente Ejercicio ➔</button>
+    </div>
+</div>
+
+<footer>
+    <p>Prof. Dr. José Ángel Caldera Luzardo | Instituto Universitario Politécnico "Santiago Mariño"</p>
+</footer>
+
+<script>
+    let categoriaActiva = 'ALL';
+    let problemaActual = null;
+    let yaRespondido = false;
+
+    let stats = {
+        total: parseInt(localStorage.getItem('sefan_n4_practica_total')) || 0,
+        ok: parseInt(localStorage.getItem('sefan_n4_practica_ok')) || 0
+    };
+
+    function actualizarStatsUI() {
+        document.getElementById('stat-total').innerText = stats.total;
+        document.getElementById('stat-ok').innerText = stats.ok;
+    }
+
+    function reiniciarContador() {
+        stats = { total: 0, ok: 0 };
+        localStorage.setItem('sefan_n4_practica_total', 0);
+        localStorage.setItem('sefan_n4_practica_ok', 0);
+        actualizarStatsUI();
+    }
+
+    function setCategoria(cat, btn) {
+        categoriaActiva = cat;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        generarProblema();
+    }
+
+    const GASES_VDW = [
+        { nombre: "dióxido de carbono", formula: "CO_2", a: 3.592, b: 0.04267 },
+        { nombre: "amoníaco", formula: "NH_3", a: 4.170, b: 0.03707 },
+        { nombre: "metano", formula: "CH_4", a: 2.253, b: 0.04278 },
+        { nombre: "nitrógeno molecular", formula: "N_2", a: 1.390, b: 0.03913 },
+        { nombre: "cloro gaseoso", formula: "Cl_2", a: 6.493, b: 0.05622 }
+    ];
+
+    const ELECTROLITOS = [
+        { formula: "CaCl_2", mm: 110.98, i: 3 },
+        { formula: "MgCl_2", mm: 95.21, i: 3 },
+        { formula: "Na_2SO_4", mm: 142.04, i: 3 },
+        { formula: "AlCl_3", mm: 133.34, i: 4 },
+        { formula: "FeCl_3", mm: 162.20, i: 4 },
+        { formula: "NaCl", mm: 58.44, i: 2 }
+    ];
+
+    function generarProblema() {
+        yaRespondido = false;
+        document.getElementById('respuesta-usuario').value = '';
+        document.getElementById('respuesta-usuario').disabled = false;
+        document.getElementById('btn-verificar').style.display = 'inline-block';
+        document.getElementById('btn-siguiente').style.display = 'none';
+        document.getElementById('feedback-box').style.display = 'none';
+
+        const tipos = ['VDW', 'CRIO', 'OSM', 'PUREZA', 'FLUJOS'];
+        const tipoElegido = (categoriaActiva === 'ALL') 
+            ? tipos[Math.floor(Math.random() * tipos.length)] 
+            : categoriaActiva;
+
+        const R = 0.0821;
+
+        if (tipoElegido === 'VDW') {
+            const gas = GASES_VDW[Math.floor(Math.random() * GASES_VDW.length)];
+            const n = parseFloat((Math.random() * 2.5 + 1.5).toFixed(1));
+            const T = Math.floor(Math.random() * 80 + 275);
+            const V = parseFloat((Math.random() * 3.5 + 3.5).toFixed(1));
+
+            const terminoIdeal = (n * R * T) / (V - n * gas.b);
+            const terminoAtraccion = (Math.pow(n, 2) * gas.a) / Math.pow(V, 2);
+            const P_real = terminoIdeal - terminoAtraccion;
+
+            problemaActual = {
+                etiqueta: "Gases Reales — Ecuación de Van der Waals",
+                unidad: "atm",
+                valor: parseFloat(P_real.toFixed(2)),
+                enunciado: `Calcule la presión real (en <b>atm</b>) ejercida por <b>${n} moles</b> de ${gas.nombre} (\\(${gas.formula}\\)) confinados en un reactor rígido de <b>${V} L</b> a una temperatura de <b>${T} K</b>, utilizando la ecuación de estado de Van der Waals.<br><br>
+                <i>Constantes de Van der Waals para \\(${gas.formula}\\):</i> \\(a = ${gas.a}\\text{ L}^2\\cdot\\text{atm/mol}^2\\) y \\(b = ${gas.b}\\text{ L/mol}\\).`,
+                pasos: `
+                    <b>1. Ecuación de Van der Waals:</b> \\(P = \\frac{nRT}{V - nb} - \\frac{an^2}{V^2}\\)<br>
+                    <b>2. Volumen libre corregido:</b> \\(V - nb = ${V} - (${n} \\times ${gas.b}) = ${(V - n*gas.b).toFixed(4)}\\text{ L}\\)<br>
+                    <b>3. Término repulsivo:</b> \\(\\frac{${n} \\times 0.0821 \\times ${T}}{${(V - n*gas.b).toFixed(4)}} = ${terminoIdeal.toFixed(3)}\\text{ atm}\\)<br>
+                    <b>4. Corrección por atracción molecular:</b> \\(\\frac{${gas.a} \\times ${n}^2}{${V}^2} = ${terminoAtraccion.toFixed(3)}\\text{ atm}\\)<br>
+                    <b>5. Presión real final:</b> \\(P = ${terminoIdeal.toFixed(3)} - ${terminoAtraccion.toFixed(3)} = \\mathbf{${P_real.toFixed(2)}\\text{ atm}}\\)
+                `
+            };
+        } 
+        else if (tipoElegido === 'CRIO') {
+            const masaSoluto = parseFloat((Math.random() * 3.0 + 3.2).toFixed(2));
+            const masaSolvente = parseFloat((Math.random() * 50 + 100).toFixed(1));
+            const Tf0 = 5.50; // Benceno puro
+            const Kf = 5.12;
+            const deltaT = parseFloat((Math.random() * 1.1 + 0.85).toFixed(2));
+            const TfExp = parseFloat((Tf0 - deltaT).toFixed(2));
+
+            const molalidad = deltaT / Kf;
+            const moles = molalidad * (masaSolvente / 1000);
+            const mmExp = masaSoluto / moles;
+
+            problemaActual = {
+                etiqueta: "Propiedades Coligativas — Descenso Crioscópico",
+                unidad: "g/mol",
+                valor: parseFloat(mmExp.toFixed(2)),
+                enunciado: `Se disuelven <b>${masaSoluto} g</b> de un compuesto orgánico no electrolito y no volátil en <b>${masaSolvente} g de benceno puro</b> (\\(C_6H_6\\)). La disolución resultante congela a <b>${TfExp} °C</b>.<br><br>
+                <i>Datos del benceno puro:</i> \\(T_f^\\circ = 5.50\\text{ }^{\\circ}\\text{C}\\), \\(K_f = 5.12\\text{ }^{\\circ}\\text{C}\\cdot\\text{kg/mol}\\). Determine la <b>masa molar experimental (g/mol)</b> del soluto.`,
+                pasos: `
+                    <b>1. Descenso crioscópico (\\(\\Delta T_f\\)):</b> \\(5.50 - ${TfExp} = ${deltaT.toFixed(2)}\\text{ }^{\\circ}\\text{C}\\)<br>
+                    <b>2. Molalidad (\\(m\\)):</b> \\(m = \\frac{\\Delta T_f}{K_f} = \\frac{${deltaT.toFixed(2)}}{5.12} = ${molalidad.toFixed(4)}\\text{ mol/kg}\\)<br>
+                    <b>3. Moles de soluto:</b> \\(n = ${molalidad.toFixed(4)}\\text{ mol/kg} \\times ${(masaSolvente/1000).toFixed(4)}\\text{ kg} = ${moles.toFixed(4)}\\text{ mol}\\)<br>
+                    <b>4. Masa Molar:</b> \\(MM = \\frac{${masaSoluto}\\text{ g}}{${moles.toFixed(4)}\\text{ mol}} = \\mathbf{${mmExp.toFixed(2)}\\text{ g/mol}}\\)
+                `
+            };
+        }
+        else if (tipoElegido === 'OSM') {
+            const sal = ELECTROLITOS[Math.floor(Math.random() * ELECTROLITOS.length)];
+            const pi = parseFloat((Math.random() * 3.0 + 6.2).toFixed(2));
+            const Tc = Math.floor(Math.random() * 14 + 24);
+            const Tk = Tc + 273.15;
+            const M = pi / (sal.i * R * Tk);
+
+            problemaActual = {
+                etiqueta: "Propiedades Coligativas — Presión Osmótica Electrolítica",
+                unidad: "M (mol/L)",
+                valor: parseFloat(M.toFixed(4)),
+                enunciado: `En un proceso biotecnológico se requiere preparar una solución acuosa de <b>\\(${sal.formula}\\)</b> (asuma disociación completa, \\(i = ${sal.i}\\)) que sea isotónica con un fluido celular cuya presión osmótica es de <b>${pi} atm</b> a <b>${Tc} °C</b>.<br><br>
+                Calcule la <b>molaridad (M)</b> requerida de \\(${sal.formula}\\) (\\(R = 0.0821\\text{ L}\\cdot\\text{atm/mol}\\cdot\\text{K}\\)).`,
+                pasos: `
+                    <b>1. Temperatura absoluta:</b> \\(T = ${Tc} + 273.15 = ${Tk.toFixed(2)}\\text{ K}\\)<br>
+                    <b>2. Despeje de ecuación osmótica (\\(\\Pi = i M R T\\)):</b> \\(M = \\frac{\\Pi}{i \\cdot R \\cdot T}\\)<br>
+                    <b>3. Sustitución:</b> \\(M = \\frac{${pi}}{${sal.i} \\times 0.0821 \\times ${Tk.toFixed(2)}} = \\mathbf{${M.toFixed(4)}\\text{ M}}\\)
+                `
+            };
+        }
+        else if (tipoElegido === 'PUREZA') {
+            const sal = ELECTROLITOS[Math.floor(Math.random() * 4)]; // sales con i=3 o 4
+            const masaBruta = parseFloat((Math.random() * 10 + 22).toFixed(1));
+            const masaAgua = 400;
+            const purezaReal = Math.floor(Math.random() * 13 + 82); // 82% a 94%
+            const Kc = 1.86;
+
+            const masaPura = masaBruta * (purezaReal / 100);
+            const molesReales = masaPura / sal.mm;
+            const mExp = molesReales / (masaAgua / 1000);
+            const deltaTc = parseFloat((sal.i * mExp * Kc).toFixed(3));
+
+            const vAforo = parseFloat((Math.random() * 200 + 300).toFixed(0));
+            const cDeseada = parseFloat((Math.random() * 0.2 + 0.2).toFixed(2));
+            const masaPuraReq = cDeseada * (vAforo / 1000) * sal.mm;
+            const masaBrutaReq = masaPuraReq / (purezaReal / 100);
+
+            problemaActual = {
+                etiqueta: "Diagnóstico Coligativo de Pureza y Formulación",
+                unidad: "gramos brutos (g)",
+                valor: parseFloat(masaBrutaReq.toFixed(2)),
+                enunciado: `Se disuelve una muestra cruda de <b>${masaBruta} g</b> de <b>\\(${sal.formula}\\)</b> (\\(MM = ${sal.mm}\\text{ g/mol}\\), \\(i = ${sal.i}\\)) en <b>400 g de agua destilada</b>. El ensayo crioscópico experimental registra un descenso térmico de <b>\\(\\Delta T_c = ${deltaTc}\\text{ }^{\\circ}\\text{C}\\)</b> (\\(K_c = 1.86\\text{ }^{\\circ}\\text{C/m}\\)).<br><br>
+                Determine primero la pureza real del reactivo y calcule cuántos <b>gramos brutos</b> de este mismo lote deben pesarse para formular <b>${vAforo} mL</b> de solución a <b>${cDeseada} M</b>.`,
+                pasos: `
+                    <b>1. Molalidad efectiva:</b> \\(m = \\frac{\\Delta T_c}{i \\cdot K_c} = \\frac{${deltaTc}}{${sal.i} \\times 1.86} = ${mExp.toFixed(4)}\\text{ m}\\)<br>
+                    <b>2. Masa pura en el ensayo:</b> \\(m_{\\text{pura}} = ${mExp.toFixed(4)} \\times 0.400\\text{ kg} \\times ${sal.mm} = ${masaPura.toFixed(2)}\\text{ g}\\)<br>
+                    <b>3. Pureza real del lote:</b> \\(\\%\\text{Pureza} = \\left(\\frac{${masaPura.toFixed(2)}}{${masaBruta}}\\right) \\times 100 = \\mathbf{${purezaReal}\\%}\\)<br>
+                    <b>4. Masa bruta para el aforo:</b> \\(m_{\\text{bruta}} = \\frac{${cDeseada}\\text{ M} \\times ${(vAforo/1000).toFixed(3)}\\text{ L} \\times ${sal.mm}}{${(purezaReal/100).toFixed(2)}} = \\mathbf{${masaBrutaReq.toFixed(2)}\\text{ g}}\\)
+                `
+            };
+        }
+        else {
+            // FLUJOS
+            const f1 = parseFloat((Math.random() * 6 + 4).toFixed(1));
+            const f2 = parseFloat((Math.random() * 8 + 6).toFixed(1));
+            const m1 = parseFloat((Math.random() * 0.35 + 0.25).toFixed(2));
+            const m2 = parseFloat((Math.random() * 0.25 + 0.10).toFixed(2));
+            const mFinal = ((f1 * m1) + (f2 * m2)) / (f1 + f2);
+
+            problemaActual = {
+                etiqueta: "Dinámica de Flujos y Balances en Reactor",
+                unidad: "M (mol/L)",
+                valor: parseFloat(mFinal.toFixed(3)),
+                enunciado: `Una unidad mezcladora continua acopla en régimen estacionario dos corrientes acuosas de \\(H_2SO_4\\):<br>
+                • <b>Corriente A:</b> Caudal de <b>${f1} L/min</b> calibrado a <b>${m1} M</b>.<br>
+                • <b>Corriente B:</b> Caudal de <b>${f2} L/min</b> calibrado a <b>${m2} M</b>.<br><br>
+                Asumiendo volúmenes aditivos, calcule la <b>Molaridad (M)</b> de la corriente unificada de descarga.`,
+                pasos: `
+                    <b>1. Balance molar por minuto:</b> \\(\\dot{n}_{\\text{total}} = (Q_A \\cdot M_A) + (Q_B \\cdot M_B)\\)<br>
+                    \\(\\dot{n}_{\\text{total}} = (${f1} \\times ${m1}) + (${f2} \\times ${m2}) = ${(f1*m1 + f2*m2).toFixed(3)}\\text{ mol/min}\\)<br>
+                    <b>2. Caudal volumétrico total:</b> \\(Q_{\\text{total}} = ${f1} + ${f2} = ${(f1+f2).toFixed(1)}\\text{ L/min}\\)<br>
+                    <b>3. Molaridad resultante:</b> \\(M_{\\text{final}} = \\frac{${(f1*m1 + f2*m2).toFixed(3)}}{${(f1+f2).toFixed(1)}} = \\mathbf{${mFinal.toFixed(3)}\\text{ M}}\\)
+                `
+            };
+        }
+
+        document.getElementById('tema-etiqueta').innerText = problemaActual.etiqueta;
+        document.getElementById('unidad-esperada').innerText = `Unidad esperada: ${problemaActual.unidad}`;
+        document.getElementById('enunciado-texto').innerHTML = problemaActual.enunciado;
+
+        if (window.MathJax) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    function verificar() {
+        if (yaRespondido) return;
+        const inputVal = parseFloat(document.getElementById('respuesta-usuario').value);
+        if (isNaN(inputVal)) {
+            alert("Por favor, ingresa un valor numérico válido.");
+            return;
+        }
+
+        yaRespondido = true;
+        document.getElementById('respuesta-usuario').disabled = true;
+        document.getElementById('btn-verificar').style.display = 'none';
+        document.getElementById('btn-siguiente').style.display = 'block';
+
+        const esperado = problemaActual.valor;
+        const tolerancia = Math.max(Math.abs(esperado * 0.04), 0.005);
+        const esCorrecto = Math.abs(inputVal - esperado) <= tolerancia;
+
+        stats.total++;
+        if (esCorrecto) stats.ok++;
+        localStorage.setItem('sefan_n4_practica_total', stats.total);
+        localStorage.setItem('sefan_n4_practica_ok', stats.ok);
+        actualizarStatsUI();
+
+        const fb = document.getElementById('feedback-box');
+        fb.style.display = 'block';
+
+        if (esCorrecto) {
+            fb.className = 'feedback-panel feedback-ok';
+            fb.innerHTML = `
+                <strong>✔ ¡CÁLCULO CORRECTO!</strong> Tu respuesta (<b>${inputVal} ${problemaActual.unidad}</b>) coincide con el valor esperado (<b>${esperado} ${problemaActual.unidad}</b>).
+                <div class="solution-steps">${problemaActual.pasos}</div>
+            `;
+        } else {
+            fb.className = 'feedback-panel feedback-err';
+            fb.innerHTML = `
+                <strong>✘ DESVIACIÓN EN EL CÁLCULO.</strong> Ingresaste <b>${inputVal}</b>, pero el resultado esperado es <b>${esperado} ${problemaActual.unidad}</b>.
+                <div class="solution-steps">${problemaActual.pasos}</div>
+            `;
+        }
+
+        if (window.MathJax) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    actualizarStatsUI();
+    generarProblema();
+</script>
+</body>
+</html>
