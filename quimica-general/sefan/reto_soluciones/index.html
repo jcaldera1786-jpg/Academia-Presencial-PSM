@@ -293,7 +293,7 @@
                 texto = `<b>[NIVEL 2 - BALANCES DE DILUCIÓN]</b> Se requiere preparar un aforo final de <b>${v_ml} mL</b> de <b>\\(${comp.n}\\)</b> a una concentración de <b>${conc} M</b> a partir de una solución stock concentrada a <b>${c_stock} M</b>. Calcule el volumen de alícuota stock necesario.`;
             }
 
-        // ====================================================
+// ====================================================
         // NIVEL 3: AVANZADO - ESTEQUIOMETRÍA Y NEUTRALIZACIÓN (Racha 20 a 29)
         // ====================================================
         } else if (rachaPerfecta < 30) {
@@ -302,7 +302,7 @@
             if(historialTipos.length > 2) historialTipos.shift();
 
             if(tipo === 0) {
-                // Neutralización Ácido-Base con variables dinámicas
+                // Neutralización Ácido-Base: siempre pregunta por el ion en exceso (nunca cero)
                 const v_ac = parseFloat((Math.random() * 80 + 120).toFixed(1));   // 120 - 200 mL
                 const m_ac = parseFloat((Math.random() * 0.3 + 0.25).toFixed(2)); // 0.25 - 0.55 M
                 const v_bas = parseFloat((Math.random() * 100 + 200).toFixed(1)); // 200 - 300 mL
@@ -312,18 +312,22 @@
                 const moles_h = (v_ac / 1000) * m_ac * 2; // H2SO4 aporta 2 H+
                 const moles_oh = (v_bas / 1000) * m_bas;   // NaOH aporta 1 OH-
                 
-                if (moles_h > moles_oh) {
+                if (moles_h - moles_oh > 1e-5) {
                     const h_excess = (moles_h - moles_oh) / v_tot_l;
                     metaVal = parseFloat(h_excess.toFixed(4));
                     texto = `<b>[NIVEL 3 - NEUTRALIZACIÓN ÁCIDO-BASE]</b> Se mezclan <b>${v_ac} mL</b> de ácido sulfúrico (\\(H_2SO_4\\)) <b>${m_ac} M</b> con <b>${v_bas} mL</b> de hidróxido de sodio (\\(NaOH\\)) <b>${m_bas} M</b> (Volumen total aditivo = ${(v_ac+v_bas).toFixed(1)} mL). Calcule la <b>concentración molar final de iones hidrógeno (\\(H^+\\))</b> sobrantes en la solución resultante.`;
-                } else {
+                } else if (moles_oh - moles_h > 1e-5) {
                     const oh_excess = (moles_oh - moles_h) / v_tot_l;
                     metaVal = parseFloat(oh_excess.toFixed(4));
                     texto = `<b>[NIVEL 3 - NEUTRALIZACIÓN ÁCIDO-BASE]</b> Se mezclan <b>${v_ac} mL</b> de ácido sulfúrico (\\(H_2SO_4\\)) <b>${m_ac} M</b> con <b>${v_bas} mL</b> de hidróxido de sodio (\\(NaOH\\)) <b>${m_bas} M</b> (Volumen total aditivo = ${(v_ac+v_bas).toFixed(1)} mL). Calcule la <b>concentración molar final de iones oxidrilo (\\(OH^-\\))</b> sobrantes en el reactor tras completarse la neutralización.`;
+                } else {
+                    const na_espectador = moles_oh / v_tot_l;
+                    metaVal = parseFloat(na_espectador.toFixed(4));
+                    texto = `<b>[NIVEL 3 - NEUTRALIZACIÓN ÁCIDO-BASE]</b> Se mezclan <b>${v_ac} mL</b> de ácido sulfúrico (\\(H_2SO_4\\)) <b>${m_ac} M</b> con <b>${v_bas} mL</b> de hidróxido de sodio (\\(NaOH\\)) <b>${m_bas} M</b> (Volumen total aditivo = ${(v_ac+v_bas).toFixed(1)} mL). Determine la <b>concentración molar final de iones sodio (\\(Na^+\\))</b> presentes en la solución resultante.`;
                 }
 
             } else if(tipo === 1) {
-                // Precipitación iónica con variables dinámicas
+                // Precipitación iónica: pregunta siempre por el ion en exceso (Ca2+ o PO4^3-) o espectador Cl-
                 const v_na = parseFloat((Math.random() * 100 + 150).toFixed(1)); // 150 - 250 mL
                 const m_na = parseFloat((Math.random() * 0.15 + 0.20).toFixed(2));// 0.20 - 0.35 M
                 const v_ca = parseFloat((Math.random() * 100 + 200).toFixed(1)); // 200 - 300 mL
@@ -333,19 +337,27 @@
                 // Reacción: 2 Na3PO4 + 3 CaCl2 -> Ca3(PO4)2 (s) + 6 NaCl
                 const moles_na3po4 = (v_na / 1000) * m_na;
                 const moles_cacl2 = (v_ca / 1000) * m_ca;
-                
-                // Determinación de limitante
-                let ca_residual = 0;
-                if ((moles_na3po4 / 2) < (moles_cacl2 / 3)) {
-                    // Na3PO4 es limitante, todo el PO4 se consume, sobra Ca2+
+                const eq_po4 = moles_na3po4 / 2;
+                const eq_ca = moles_cacl2 / 3;
+
+                if (eq_ca - eq_po4 > 1e-5) {
+                    // Na3PO4 es limitante -> sobra Ca2+ en solución
                     const moles_ca_consumidos = moles_na3po4 * (3 / 2);
-                    ca_residual = (moles_cacl2 - moles_ca_consumidos) / v_tot_l;
+                    const ca_residual = (moles_cacl2 - moles_ca_consumidos) / v_tot_l;
+                    metaVal = parseFloat(ca_residual.toFixed(4));
+                    texto = `<b>[NIVEL 3 - PRECIPITACIÓN DE FOSFATOS]</b> Se mezclan <b>${v_na} mL</b> de fosfato de sodio (\\(Na_3PO_4\\)) <b>${m_na} M</b> con <b>${v_ca} mL</b> de cloruro de calcio (\\(CaCl_2\\)) <b>${m_ca} M</b> para precipitar fosfato de calcio \\(Ca_3(PO_4)_2(s)\\). Considerando volúmenes aditivos (${(v_na+v_ca).toFixed(1)} mL), determine la <b>concentración molar de iones calcio residuales (\\(Ca^{2+}\\))</b> tras completarse la precipitación.`;
+                } else if (eq_po4 - eq_ca > 1e-5) {
+                    // CaCl2 es limitante -> sobra PO4^3- en solución
+                    const moles_po4_consumidos = moles_cacl2 * (2 / 3);
+                    const po4_residual = (moles_na3po4 - moles_po4_consumidos) / v_tot_l;
+                    metaVal = parseFloat(po4_residual.toFixed(4));
+                    texto = `<b>[NIVEL 3 - PRECIPITACIÓN DE FOSFATOS]</b> Se mezclan <b>${v_na} mL</b> de fosfato de sodio (\\(Na_3PO_4\\)) <b>${m_na} M</b> con <b>${v_ca} mL</b> de cloruro de calcio (\\(CaCl_2\\)) <b>${m_ca} M</b> para precipitar fosfato de calcio \\(Ca_3(PO_4)_2(s)\\). Considerando volúmenes aditivos (${(v_na+v_ca).toFixed(1)} mL), determine la <b>concentración molar de iones fosfato residuales (\\(PO_4^{3-}\\))</b> tras completarse la precipitación.`;
                 } else {
-                    // CaCl2 es limitante, todo el Ca2+ se consume por completo
-                    ca_residual = 0.000;
+                    // Punto estequiométrico exacto -> preguntamos por el ion espectador Cl-
+                    const cl_espectador = (moles_cacl2 * 2) / v_tot_l;
+                    metaVal = parseFloat(cl_espectador.toFixed(4));
+                    texto = `<b>[NIVEL 3 - PRECIPITACIÓN DE FOSFATOS]</b> Se mezclan <b>${v_na} mL</b> de fosfato de sodio (\\(Na_3PO_4\\)) <b>${m_na} M</b> con <b>${v_ca} mL</b> de cloruro de calcio (\\(CaCl_2\\)) <b>${m_ca} M</b> para precipitar fosfato de calcio \\(Ca_3(PO_4)_2(s)\\). Considerando volúmenes aditivos (${(v_na+v_ca).toFixed(1)} mL), determine la <b>concentración molar final de iones cloruro (\\(Cl^-\\))</b> en la solución sobrenadante.`;
                 }
-                metaVal = parseFloat(ca_residual.toFixed(4));
-                texto = `<b>[NIVEL 3 - PRECIPITACIÓN DE FOSFATOS]</b> Se mezclan <b>${v_na} mL</b> de fosfato de sodio (\\(Na_3PO_4\\)) <b>${m_na} M</b> con <b>${v_ca} mL</b> de cloruro de calcio (\\(CaCl_2\\)) <b>${m_ca} M</b> para precipitar fosfato de calcio \\(Ca_3(PO_4)_2(s)\\). Considerando volúmenes aditivos (${(v_na+v_ca).toFixed(1)} mL), determine la <b>concentración molar de iones calcio residuales (\\(Ca^{2+}\\))</b> tras completarse la precipitación.`;
 
             } else {
                 // Densidad y Composición con variación aleatoria
@@ -356,7 +368,6 @@
                 metaVal = parseFloat(molaridad_calc.toFixed(2));
                 texto = `<b>[NIVEL 3 - DENSIDAD Y COMPOSICIÓN]</b> Una solución comercial de \\(NaCl\\) al <b>${pct}% m/m</b> presenta una densidad de <b>${dens} g/mL</b> (PM = 58,44 g/mol). Determine la <b>Molaridad (M)</b> efectiva de esta solución industrial.`;
             }
-
         // ====================================================
         // NIVEL 4: EXPERTO - GASES REALES Y VAN DER WAALS (Racha 30 a 49)
         // ====================================================
