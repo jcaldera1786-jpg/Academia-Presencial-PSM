@@ -369,182 +369,182 @@
                 texto = `<b>[NIVEL 3 - DENSIDAD Y COMPOSICIÓN]</b> Una solución comercial de \\(NaCl\\) al <b>${pct}% m/m</b> presenta una densidad de <b>${dens} g/mL</b> (PM = 58,44 g/mol). Determine la <b>Molaridad (M)</b> efectiva de esta solución industrial.`;
             }
 // ====================================================
-        // NIVEL 4: EXPERTO - GASES REALES, COLIGATIVAS Y ESTEQUIOMETRÍA GASEOSA (Racha 30 a 49)
-        // ====================================================
-        } else if (rachaPerfecta < 50) {
-            do { tipo = Math.floor(Math.random() * 8); } while (historialTipos.includes(tipo));
-            historialTipos.push(tipo);
-            if(historialTipos.length > 4) historialTipos.shift();
+// NIVEL 4: EXPERTO - GASES REALES, COLIGATIVAS Y ESTEQUIOMETRÍA GASEOSA (Racha 30 a 49)
+// ====================================================
+} else if (rachaPerfecta < 50) {
+    do { tipo = Math.floor(Math.random() * 8); } while (historialTipos.includes(tipo));
+    historialTipos.push(tipo);
+    if(historialTipos.length > 4) historialTipos.shift();
 
-            const R_gas = 0.0821;
+    const R_gas = 0.0821;
 
-            if(tipo === 0) {
-                // 1. GASES REALES: VAN DER WAALS (Banco multi-gas)
-                const gasesVdW = [
-                    { nombre: "dióxido de carbono", f: "CO_2", a: 3.592, b: 0.04267 },
-                    { nombre: "amoníaco", f: "NH_3", a: 4.170, b: 0.03707 },
-                    { nombre: "metano", f: "CH_4", a: 2.253, b: 0.04278 },
-                    { nombre: "cloro gaseoso", f: "Cl_2", a: 6.493, b: 0.05622 },
-                    { nombre: "dióxido de azufre", f: "SO_2", a: 6.714, b: 0.05636 }
-                ];
-                const g = gasesVdW[Math.floor(Math.random() * gasesVdW.length)];
-                const n_g = parseFloat((Math.random() * 1.8 + 1.5).toFixed(1));
-                const T_g = Math.floor(Math.random() * 60 + 280);
-                const V_g = parseFloat((Math.random() * 3.0 + 3.8).toFixed(1));
-                
-                const P_real = ((n_g * R_gas * T_g) / (V_g - n_g * g.b)) - ((Math.pow(n_g, 2) * g.a) / Math.pow(V_g, 2));
-                metaVal = parseFloat(P_real.toFixed(2));
-                texto = `<b>[NIVEL 4 - GASES REALES: VAN DER WAALS]</b> Calcule la presión real (en <b>atm</b>) ejercida por <b>${n_g} moles de ${g.nombre} (\\(${g.f}\\))</b> confinados en un reactor rígido de <b>${V_g} L</b> a <b>${T_g} K</b>.<br><i>Constantes para \\(${g.f}\\):</i> \\(a = ${g.a}\\text{ L}^2\\cdot\\text{atm/mol}^2\\), \\(b = ${g.b}\\text{ L/mol}\\).`;
+    if(tipo === 0) {
+        // 1. GASES REALES: VAN DER WAALS (Banco multi-gas)
+        const gasesVdW = [
+            { nombre: "dióxido de carbono", f: "CO_2", a: 3.592, b: 0.04267 },
+            { nombre: "amoníaco", f: "NH_3", a: 4.170, b: 0.03707 },
+            { nombre: "metano", f: "CH_4", a: 2.253, b: 0.04278 },
+            { nombre: "cloro gaseoso", f: "Cl_2", a: 6.493, b: 0.05622 },
+            { nombre: "dióxido de azufre", f: "SO_2", a: 6.714, b: 0.05636 }
+        ];
+        const g = gasesVdW[Math.floor(Math.random() * gasesVdW.length)];
+        const n_g = parseFloat((Math.random() * 1.8 + 1.5).toFixed(1));
+        const T_g = Math.floor(Math.random() * 60 + 280);
+        const V_g = parseFloat((Math.random() * 3.0 + 3.8).toFixed(1));
+        
+        const P_real = ((n_g * R_gas * T_g) / (V_g - n_g * g.b)) - ((Math.pow(n_g, 2) * g.a) / Math.pow(V_g, 2));
+        metaVal = parseFloat(P_real.toFixed(2));
+        texto = `<b>[NIVEL 4 - GASES REALES: VAN DER WAALS]</b> Calcule la presión real (en <b>atm</b>) ejercida por <b>${n_g} moles de ${g.nombre} (\\(${g.f}\\))</b> confinados en un reactor rígido de <b>${V_g} L</b> a <b>${T_g} K</b>.<br><i>Constantes para \\(${g.f}\\):</i> \\(a = ${g.a}\\text{ L}^2\\cdot\\text{atm/mol}^2\\), \\(b = ${g.b}\\text{ L/mol}\\).`;
 
-            } else if(tipo === 1) {
-                // 2. CRIOSCOPÍA INDUSTRIAL (Solventes variados)
-                const solventes = [
-                    { nombre: "benceno", Tf0: 5.50, Kf: 5.12 },
-                    { nombre: "ciclohexano", Tf0: 6.55, Kf: 20.0 },
-                    { nombre: "ácido acético glacial", Tf0: 16.60, Kf: 3.90 }
-                ];
-                const solv = solventes[Math.floor(Math.random() * solventes.length)];
-                const masa_soluto = parseFloat((Math.random() * 2.5 + 3.0).toFixed(2));
-                const masa_solv = parseFloat((Math.random() * 40 + 100).toFixed(1));
-                const delta_T = parseFloat((Math.random() * 1.2 + 0.85).toFixed(2));
-                const Tf_exp = parseFloat((solv.Tf0 - delta_T).toFixed(2));
-                
-                const molalidad = delta_T / solv.Kf;
-                const moles = molalidad * (masa_solv / 1000);
-                const mm_exp = masa_soluto / moles;
-                metaVal = parseFloat(mm_exp.toFixed(1));
-                texto = `<b>[NIVEL 4 - CRIOSCOPÍA INDUSTRIAL]</b> Se disuelven <b>${masa_soluto} g</b> de un compuesto orgánico no volátil en <b>${masa_solv} g de ${solv.nombre}</b> (\\(T_f^\\circ = ${solv.Tf0}\\text{ }^{\\circ}\\text{C}\\), \\(K_f = ${solv.Kf}\\text{ }^{\\circ}\\text{C}\\cdot\\text{kg/mol}\\)). La disolución congela a <b>${Tf_exp} °C</b>. Determine la <b>masa molar experimental (g/mol)</b> del soluto.`;
+    } else if(tipo === 1) {
+        // 2. CRIOSCOPÍA INDUSTRIAL (Solventes variados)
+        const solventes = [
+            { nombre: "benceno", Tf0: 5.50, Kf: 5.12 },
+            { nombre: "ciclohexano", Tf0: 6.55, Kf: 20.0 },
+            { nombre: "ácido acético glacial", Tf0: 16.60, Kf: 3.90 }
+        ];
+        const solv = solventes[Math.floor(Math.random() * solventes.length)];
+        const masa_soluto = parseFloat((Math.random() * 2.5 + 3.0).toFixed(2));
+        const masa_solv = parseFloat((Math.random() * 40 + 100).toFixed(1));
+        const delta_T = parseFloat((Math.random() * 1.2 + 0.85).toFixed(2));
+        const Tf_exp = parseFloat((solv.Tf0 - delta_T).toFixed(2));
+        
+        const molalidad = delta_T / solv.Kf;
+        const moles = molalidad * (masa_solv / 1000);
+        const mm_exp = masa_soluto / moles;
+        metaVal = parseFloat(mm_exp.toFixed(1));
+        texto = `<b>[NIVEL 4 - CRIOSCOPÍA INDUSTRIAL]</b> Se disuelven <b>${masa_soluto} g</b> de un compuesto orgánico no volátil en <b>${masa_solv} g de ${solv.nombre}</b> (\\(T_f^\\circ = ${solv.Tf0}\\text{ }^{\\circ}\\text{C}\\), \\(K_f = ${solv.Kf}\\text{ }^{\\circ}\\text{C}\\cdot\\text{kg/mol}\\)). La disolución congela a <b>${Tf_exp} °C</b>. Determine la <b>masa molar experimental (g/mol)</b> del soluto.`;
 
-            } else if(tipo === 2) {
-                // 3. PRESIÓN OSMÓTICA BIOTECNOLÓGICA (Electrolitos variados)
-                const salesOsm = [
-                    { f: "CaCl_2", i: 3 },
-                    { f: "Na_2SO_4", i: 3 },
-                    { f: "AlCl_3", i: 4 },
-                    { f: "FeCl_3", i: 4 },
-                    { f: "Mg(NO_3)_2", i: 3 }
-                ];
-                const sal = salesOsm[Math.floor(Math.random() * salesOsm.length)];
-                const pi_osm = parseFloat((Math.random() * 2.5 + 6.5).toFixed(2));
-                const T_celsius = Math.floor(Math.random() * 12 + 24);
-                const T_kelvin = T_celsius + 273.15;
-                
-                const molaridad_iso = pi_osm / (sal.i * R_gas * T_kelvin);
-                metaVal = parseFloat(molaridad_iso.toFixed(3));
-                texto = `<b>[NIVEL 4 - PRESIÓN OSMÓTICA BIOTECNOLÓGICA]</b> Calcule la molaridad (<b>M</b>) requerida de una solución acuosa de <b>\\(${sal.f}\\)</b> (disociación completa, \\(i = ${sal.i}\\)) para que sea isotónica con un fluido celular que ejerce una presión osmótica de <b>${pi_osm} atm</b> a <b>${T_celsius} °C</b>.`;
+    } else if(tipo === 2) {
+        // 3. PRESIÓN OSMÓTICA BIOTECNOLÓGICA (Electrolitos variados)
+        const salesOsm = [
+            { f: "CaCl_2", i: 3 },
+            { f: "Na_2SO_4", i: 3 },
+            { f: "AlCl_3", i: 4 },
+            { f: "FeCl_3", i: 4 },
+            { f: "Mg(NO_3)_2", i: 3 }
+        ];
+        const sal = salesOsm[Math.floor(Math.random() * salesOsm.length)];
+        const pi_osm = parseFloat((Math.random() * 2.5 + 6.5).toFixed(2));
+        const T_celsius = Math.floor(Math.random() * 12 + 24);
+        const T_kelvin = T_celsius + 273.15;
+        
+        const molaridad_iso = pi_osm / (sal.i * R_gas * T_kelvin);
+        metaVal = parseFloat(molaridad_iso.toFixed(3));
+        texto = `<b>[NIVEL 4 - PRESIÓN OSMÓTICA BIOTECNOLÓGICA]</b> Calcule la molaridad (<b>M</b>) requerida de una solución acuosa de <b>\\(${sal.f}\\)</b> (disociación completa, \\(i = ${sal.i}\\)) para que sea isotónica con un fluido celular que ejerce una presión osmótica de <b>${pi_osm} atm</b> a <b>${T_celsius} °C</b>.`;
 
-            } else if(tipo === 3) {
-                // 4. ESTEQUIOMETRÍA GAS-GAS A P Y T CONSTANTES (Múltiples reacciones: pide volumen en exceso)
-                const reaccionesGas = [
-                    { eq: "N_2(g) + 3H_2(g) \\rightarrow 2NH_3(g)", A: "N_2", B: "H_2", cA: 1, cB: 3 },
-                    { eq: "C_3H_8(g) + 5O_2(g) \\rightarrow 3CO_2(g) + 4H_2O(g)", A: "C_3H_8", B: "O_2", cA: 1, cB: 5 },
-                    { eq: "2SO_2(g) + O_2(g) \\rightarrow 2SO_3(g)", A: "SO_2", B: "O_2", cA: 2, cB: 1 },
-                    { eq: "CH_4(g) + 2O_2(g) \\rightarrow CO_2(g) + 2H_2O(g)", A: "CH_4", B: "O_2", cA: 1, cB: 2 }
-                ];
-                const rx = reaccionesGas[Math.floor(Math.random() * reaccionesGas.length)];
-                const vA = parseFloat((Math.random() * 10 + 12).toFixed(1));
-                const vB = parseFloat((Math.random() * 25 + 30).toFixed(1));
+    } else if(tipo === 3) {
+        // 4. ESTEQUIOMETRÍA GAS-GAS A P Y T CONSTANTES (Múltiples reacciones: pide volumen en exceso)
+        const reaccionesGas = [
+            { eq: "N_2(g) + 3H_2(g) \\rightarrow 2NH_3(g)", A: "N_2", B: "H_2", cA: 1, cB: 3 },
+            { eq: "C_3H_8(g) + 5O_2(g) \\rightarrow 3CO_2(g) + 4H_2O(g)", A: "C_3H_8", B: "O_2", cA: 1, cB: 5 },
+            { eq: "2SO_2(g) + O_2(g) \\rightarrow 2SO_3(g)", A: "SO_2", B: "O_2", cA: 2, cB: 1 },
+            { eq: "CH_4(g) + 2O_2(g) \\rightarrow CO_2(g) + 2H_2O(g)", A: "CH_4", B: "O_2", cA: 1, cB: 2 }
+        ];
+        const rx = reaccionesGas[Math.floor(Math.random() * reaccionesGas.length)];
+        const vA = parseFloat((Math.random() * 10 + 12).toFixed(1));
+        const vB = parseFloat((Math.random() * 25 + 30).toFixed(1));
 
-                const relA = vA / rx.cA;
-                const relB = vB / rx.cB;
+        const relA = vA / rx.cA;
+        const relB = vB / rx.cB;
 
-                if (Math.abs(relA - relB) < 0.05) {
-                    // Si coinciden casi estequiométricamente, ajustamos vB para garantizar exceso claro
-                    vB += 8.0;
-                }
+        if (Math.abs(relA - relB) < 0.05) {
+            // Si coinciden casi estequiométricamente, ajustamos vB para garantizar exceso claro
+            vB += 8.0;
+        }
 
-                if ((vB / rx.cB) < (vA / rx.cA)) {
-                    const consumidoA = vB * (rx.cA / rx.cB);
-                    const excesoA = vA - consumidoA;
-                    metaVal = parseFloat(excesoA.toFixed(2));
-                    texto = `<b>[NIVEL 4 - ESTEQUIOMETRÍA GAS-GAS: EXCESO]</b> En un reactor continuo a presión y temperatura constantes ($1.8\\text{ atm}$ y $420\\text{ K}$), se alimentan <b>${vA} L de \\(${rx.A}(g)\\)</b> y <b>${vB} L de \\(${rx.B}(g)\\)</b> según: \\(${rx.eq}\\). Determine el reactivo limitante y calcule el <b>volumen (en L) de \\(${rx.A}\\) en exceso</b> que queda sin reaccionar.`;
-                } else {
-                    const consumidoB = vA * (rx.cB / rx.cA);
-                    const excesoB = vB - consumidoB;
-                    metaVal = parseFloat(excesoB.toFixed(2));
-                    texto = `<b>[NIVEL 4 - ESTEQUIOMETRÍA GAS-GAS: EXCESO]</b> En un reactor continuo a presión y temperatura constantes ($1.8\\text{ atm}$ y $420\\text{ K}$), se alimentan <b>${vA} L de \\(${rx.A}(g)\\)</b> y <b>${vB} L de \\(${rx.B}(g)\\)</b> según: \\(${rx.eq}\\). Determine el reactivo limitante y calcule el <b>volumen (en L) de \\(${rx.B}\\) en exceso</b> que queda sin reaccionar.`;
-                }
+        if ((vB / rx.cB) < (vA / rx.cA)) {
+            const consumidoA = vB * (rx.cA / rx.cB);
+            const excesoA = vA - consumidoA;
+            metaVal = parseFloat(excesoA.toFixed(2));
+            texto = `<b>[NIVEL 4 - ESTEQUIOMETRÍA GAS-GAS: EXCESO]</b> En un reactor continuo a presión y temperatura constantes (\\(1.8\\text{ atm}\\) y \\(420\\text{ K}\\)), se alimentan <b>${vA} L de \\(${rx.A}(g)\\)</b> y <b>${vB} L de \\(${rx.B}(g)\\)</b> según: \\(${rx.eq}\\). Determine el reactivo limitante y calcule el <b>volumen (en L) de \\(${rx.A}\\) en exceso</b> que queda sin reaccionar.`;
+        } else {
+            const consumidoB = vA * (rx.cB / rx.cA);
+            const excesoB = vB - consumidoB;
+            metaVal = parseFloat(excesoB.toFixed(2));
+            texto = `<b>[NIVEL 4 - ESTEQUIOMETRÍA GAS-GAS: EXCESO]</b> En un reactor continuo a presión y temperatura constantes (\\(1.8\\text{ atm}\\) y \\(420\\text{ K}\\)), se alimentan <b>${vA} L de \\(${rx.A}(g)\\)</b> y <b>${vB} L de \\(${rx.B}(g)\\)</b> según: \\(${rx.eq}\\). Determine el reactivo limitante y calcule el <b>volumen (en L) de \\(${rx.B}\\) en exceso</b> que queda sin reaccionar.`;
+        }
 
-            } else if(tipo === 4) {
-                // 5. REACTOR RÍGIDO CON MOLES INICIALES -> PRESIÓN TOTAL FINAL (Reacciones variadas)
-                const rxTanque = [
-                    { eq: "2CO(g) + O_2(g) \\rightarrow 2CO_2(g)", A: "CO", B: "O_2", P: "CO_2", cA: 2, cB: 1, cP: 2 },
-                    { eq: "2NO(g) + O_2(g) \\rightarrow 2NO_2(g)", A: "NO", B: "O_2", P: "NO_2", cA: 2, cB: 1, cP: 2 },
-                    { eq: "N_2(g) + 3H_2(g) \\rightarrow 2NH_3(g)", A: "N_2", B: "H_2", P: "NH_3", cA: 1, cB: 3, cP: 2 }
-                ];
-                const rx = rxTanque[Math.floor(Math.random() * rxTanque.length)];
-                const V_tanque = parseFloat((Math.random() * 5 + 9).toFixed(1));
-                const T_tanque = Math.floor(Math.random() * 80 + 340);
-                const nA = parseFloat((Math.random() * 0.4 + 0.50).toFixed(3));
-                const nB = parseFloat((Math.random() * 0.4 + 0.35).toFixed(3));
+    } else if(tipo === 4) {
+        // 5. REACTOR RÍGIDO CON MOLES INICIALES -> PRESIÓN TOTAL FINAL (Reacciones variadas)
+        const rxTanque = [
+            { eq: "2CO(g) + O_2(g) \\rightarrow 2CO_2(g)", A: "CO", B: "O_2", P: "CO_2", cA: 2, cB: 1, cP: 2 },
+            { eq: "2NO(g) + O_2(g) \\rightarrow 2NO_2(g)", A: "NO", B: "O_2", P: "NO_2", cA: 2, cB: 1, cP: 2 },
+            { eq: "N_2(g) + 3H_2(g) \\rightarrow 2NH_3(g)", A: "N_2", B: "H_2", P: "NH_3", cA: 1, cB: 3, cP: 2 }
+        ];
+        const rx = rxTanque[Math.floor(Math.random() * rxTanque.length)];
+        const V_tanque = parseFloat((Math.random() * 5 + 9).toFixed(1));
+        const T_tanque = Math.floor(Math.random() * 80 + 340);
+        const nA = parseFloat((Math.random() * 0.4 + 0.50).toFixed(3));
+        const nB = parseFloat((Math.random() * 0.4 + 0.35).toFixed(3));
 
-                const avance = Math.min(nA / rx.cA, nB / rx.cB);
-                const nA_fin = nA - avance * rx.cA;
-                const nB_fin = nB - avance * rx.cB;
-                const nP_fin = avance * rx.cP;
-                const n_total_fin = nA_fin + nB_fin + nP_fin;
+        const avance = Math.min(nA / rx.cA, nB / rx.cB);
+        const nA_fin = nA - avance * rx.cA;
+        const nB_fin = nB - avance * rx.cB;
+        const nP_fin = avance * rx.cP;
+        const n_total_fin = nA_fin + nB_fin + nP_fin;
 
-                const P_final = (n_total_fin * R_gas * T_tanque) / V_tanque;
-                metaVal = parseFloat(P_final.toFixed(3));
-                texto = `<b>[NIVEL 4 - REACTOR CERRADO: PRESIÓN FINAL]</b> En un tanque rígido de <b>${V_tanque} L</b> a <b>${T_tanque} K</b> se cargan <b>${nA} mol de \\(${rx.A}(g)\\)</b> y <b>${nB} mol de \\(${rx.B}(g)\\)</b> para ejecutar la reacción: \\(${rx.eq}\\). Asumiendo conversión completa del limitante a ${T_tanque} K, calcule la <b>presión total final (en atm)</b> en el interior del reactor.`;
+        const P_final = (n_total_fin * R_gas * T_tanque) / V_tanque;
+        metaVal = parseFloat(P_final.toFixed(3));
+        texto = `<b>[NIVEL 4 - REACTOR CERRADO: PRESIÓN FINAL]</b> En un tanque rígido de <b>${V_tanque} L</b> a <b>${T_tanque} K</b> se cargan <b>${nA} mol de \\(${rx.A}(g)\\)</b> y <b>${nB} mol de \\(${rx.B}(g)\\)</b> para ejecutar la reacción: \\(${rx.eq}\\). Asumiendo conversión completa del limitante a ${T_tanque} K, calcule la <b>presión total final (en atm)</b> en el interior del reactor.`;
 
-            } else if(tipo === 5) {
-                // 6. ESTEQUIOMETRÍA SÓLIDO-GAS CON PUREZA Y RENDIMIENTO (Volumen de gas generado)
-                const rxSolGas = [
-                    { eq: "CaCO_3(s) + 2HCl(ac) \\rightarrow CaCl_2(ac) + H_2O(l) + CO_2(g)", sol: "CaCO_3", mm: 100.09, gas: "CO_2", cSol: 1, cGas: 1 },
-                    { eq: "2KClO_3(s) \\rightarrow 2KCl(s) + 3O_2(g)", sol: "KClO_3", mm: 122.55, gas: "O_2", cSol: 2, cGas: 3 },
-                    { eq: "2Al(s) + 6HCl(ac) \\rightarrow 2AlCl_3(ac) + 3H_2(g)", sol: "Al", mm: 26.98, gas: "H_2", cSol: 2, cGas: 3 },
-                    { eq: "Zn(s) + H_2SO_4(ac) \\rightarrow ZnSO_4(ac) + H_2(g)", sol: "Zn", mm: 65.38, gas: "H_2", cSol: 1, cGas: 1 }
-                ];
-                const rx = rxSolGas[Math.floor(Math.random() * rxSolGas.length)];
-                const masaBruta = parseFloat((Math.random() * 18 + 14).toFixed(1));
-                const pureza = Math.floor(Math.random() * 12 + 84); // 84% - 95%
-                const rend = Math.floor(Math.random() * 12 + 82);   // 82% - 93%
-                const P_rec = parseFloat((Math.random() * 0.45 + 0.95).toFixed(2));
-                const T_rec_C = Math.floor(Math.random() * 12 + 22);
-                const T_rec_K = T_rec_C + 273.15;
+    } else if(tipo === 5) {
+        // 6. ESTEQUIOMETRÍA SÓLIDO-GAS CON PUREZA Y RENDIMIENTO (Volumen de gas generado)
+        const rxSolGas = [
+            { eq: "CaCO_3(s) + 2HCl(ac) \\rightarrow CaCl_2(ac) + H_2O(l) + CO_2(g)", sol: "CaCO_3", mm: 100.09, gas: "CO_2", cSol: 1, cGas: 1 },
+            { eq: "2KClO_3(s) \\rightarrow 2KCl(s) + 3O_2(g)", sol: "KClO_3", mm: 122.55, gas: "O_2", cSol: 2, cGas: 3 },
+            { eq: "2Al(s) + 6HCl(ac) \\rightarrow 2AlCl_3(ac) + 3H_2(g)", sol: "Al", mm: 26.98, gas: "H_2", cSol: 2, cGas: 3 },
+            { eq: "Zn(s) + H_2SO_4(ac) \\rightarrow ZnSO_4(ac) + H_2(g)", sol: "Zn", mm: 65.38, gas: "H_2", cSol: 1, cGas: 1 }
+        ];
+        const rx = rxSolGas[Math.floor(Math.random() * rxSolGas.length)];
+        const masaBruta = parseFloat((Math.random() * 18 + 14).toFixed(1));
+        const pureza = Math.floor(Math.random() * 12 + 84); // 84% - 95%
+        const rend = Math.floor(Math.random() * 12 + 82);   // 82% - 93%
+        const P_rec = parseFloat((Math.random() * 0.45 + 0.95).toFixed(2));
+        const T_rec_C = Math.floor(Math.random() * 12 + 22);
+        const T_rec_K = T_rec_C + 273.15;
 
-                const molesPuros = (masaBruta * (pureza / 100)) / rx.mm;
-                const molesGas = molesPuros * (rx.cGas / rx.cSol) * (rend / 100);
-                const V_gas = (molesGas * R_gas * T_rec_K) / P_rec;
+        const molesPuros = (masaBruta * (pureza / 100)) / rx.mm;
+        const molesGas = molesPuros * (rx.cGas / rx.cSol) * (rend / 100);
+        const V_gas = (molesGas * R_gas * T_rec_K) / P_rec;
 
-                metaVal = parseFloat(V_gas.toFixed(2));
-                texto = `<b>[NIVEL 4 - ESTEQUIOMETRÍA SÓLIDO-GAS]</b> Se hacen reaccionar <b>${masaBruta} g</b> de una muestra técnica de <b>\\(${rx.sol}(s)\\)</b> (pureza <b>${pureza}%</b>, MM = ${rx.mm} g/mol) con exceso de reactivo líquido según: \\(${rx.eq}\\). Si el rendimiento de la operación es del <b>${rend}%</b>, calcule el <b>volumen (en L)</b> de \\(${rx.gas}(g)\\) recolectado a <b>${P_rec} atm</b> y <b>${T_rec_C} °C</b>.`;
+        metaVal = parseFloat(V_gas.toFixed(2));
+        texto = `<b>[NIVEL 4 - ESTEQUIOMETRÍA SÓLIDO-GAS]</b> Se hacen reaccionar <b>${masaBruta} g</b> de una muestra técnica de <b>\\(${rx.sol}(s)\\)</b> (pureza <b>${pureza}%</b>, MM = ${rx.mm} g/mol) con exceso de reactivo líquido según: \\(${rx.eq}\\). Si el rendimiento de la operación es del <b>${rend}%</b>, calcule el <b>volumen (en L)</b> de \\(${rx.gas}(g)\\) recolectado a <b>${P_rec} atm</b> y <b>${T_rec_C} °C</b>.`;
 
-            } else if(tipo === 6) {
-                // 7. COMBUSTIÓN DE HIDROCARBUROS CON PRESIONES PARCIALES INICIALES -> FRACCIÓN MOLAR FINAL
-                const hidrocarburos = [
-                    { eq: "2C_2H_6(g) + 7O_2(g) \\rightarrow 4CO_2(g) + 6H_2O(g)", f: "C_2H_6", cHC: 2, cO2: 7, cCO2: 4, cH2O: 6 },
-                    { eq: "C_3H_8(g) + 5O_2(g) \\rightarrow 3CO_2(g) + 4H_2O(g)", f: "C_3H_8", cHC: 1, cO2: 5, cCO2: 3, cH2O: 4 },
-                    { eq: "2C_4H_{10}(g) + 13O_2(g) \\rightarrow 8CO_2(g) + 10H_2O(g)", f: "C_4H_{10}", cHC: 2, cO2: 13, cCO2: 8, cH2O: 10 }
-                ];
-                const hc = hidrocarburos[Math.floor(Math.random() * hidrocarburos.length)];
-                const P_hc = parseFloat((Math.random() * 0.6 + 0.8).toFixed(2));
-                const P_o2 = parseFloat((Math.random() * 2.0 + 4.2).toFixed(2));
+    } else if(tipo === 6) {
+        // 7. COMBUSTIÓN DE HIDROCARBUROS CON PRESIONES PARCIALES INICIALES -> FRACCIÓN MOLAR FINAL
+        const hidrocarburos = [
+            { eq: "2C_2H_6(g) + 7O_2(g) \\rightarrow 4CO_2(g) + 6H_2O(g)", f: "C_2H_6", cHC: 2, cO2: 7, cCO2: 4, cH2O: 6 },
+            { eq: "C_3H_8(g) + 5O_2(g) \\rightarrow 3CO_2(g) + 4H_2O(g)", f: "C_3H_8", cHC: 1, cO2: 5, cCO2: 3, cH2O: 4 },
+            { eq: "2C_4H_{10}(g) + 13O_2(g) \\rightarrow 8CO_2(g) + 10H_2O(g)", f: "C_4H_{10}", cHC: 2, cO2: 13, cCO2: 8, cH2O: 10 }
+        ];
+        const hc = hidrocarburos[Math.floor(Math.random() * hidrocarburos.length)];
+        const P_hc = parseFloat((Math.random() * 0.6 + 0.8).toFixed(2));
+        const P_o2 = parseFloat((Math.random() * 2.0 + 4.2).toFixed(2));
 
-                // A V y T constantes, las presiones parciales son proporcionales a los moles
-                const avanceP = Math.min(P_hc / hc.cHC, P_o2 / hc.cO2);
-                const P_hc_fin = P_hc - avanceP * hc.cHC;
-                const P_o2_fin = P_o2 - avanceP * hc.cO2;
-                const P_co2_fin = avanceP * hc.cCO2;
-                const P_h2o_fin = avanceP * hc.cH2O;
-                const P_tot_fin = P_hc_fin + P_o2_fin + P_co2_fin + P_h2o_fin;
+        // A V y T constantes, las presiones parciales son proporcionales a los moles
+        const avanceP = Math.min(P_hc / hc.cHC, P_o2 / hc.cO2);
+        const P_hc_fin = P_hc - avanceP * hc.cHC;
+        const P_o2_fin = P_o2 - avanceP * hc.cO2;
+        const P_co2_fin = avanceP * hc.cCO2;
+        const P_h2o_fin = avanceP * hc.cH2O;
+        const P_tot_fin = P_hc_fin + P_o2_fin + P_co2_fin + P_h2o_fin;
 
-                const y_co2 = P_co2_fin / P_tot_fin;
-                metaVal = parseFloat(y_co2.toFixed(3));
-                texto = `<b>[NIVEL 4 - COMBUSTIÓN Y FRACCIÓN MOLAR FINAL]</b> En una cámara rígida a $420\\text{ K}$ (donde toda el agua permanece como vapor), se mezclan <b>\\(${hc.f}(g)\\)</b> a <b>${P_hc} atm</b> y <b>\\(O_2(g)\\)</b> a <b>${P_o2} atm</b> para su combustión completa: \\(${hc.eq}\\). Determine el reactivo limitante y calcule la <b>fracción molar (\\(y_{CO_2}\\))</b> del dióxido de carbono en la mezcla gaseosa final.`;
+        const y_co2 = P_co2_fin / P_tot_fin;
+        metaVal = parseFloat(y_co2.toFixed(3));
+        texto = `<b>[NIVEL 4 - COMBUSTIÓN Y FRACCIÓN MOLAR FINAL]</b> En una cámara rígida a \\(420\\text{ K}\\) (donde toda el agua permanece como vapor), se mezclan <b>\\(${hc.f}(g)\\)</b> a <b>${P_hc} atm</b> y <b>\\(O_2(g)\\)</b> a <b>${P_o2} atm</b> para su combustión completa: \\(${hc.eq}\\). Determine el reactivo limitante y calcule la <b>fracción molar (\\(y_{CO_2}\\))</b> del dióxido de carbono en la mezcla gaseosa final.`;
 
-            } else {
-                // 8. MEZCLA DE DOS TANQUES CONECTADOS POR VÁLVULA (Ley de Dalton + Gases Ideales)
-                const V1 = parseFloat((Math.random() * 3 + 3).toFixed(1));
-                const P1 = parseFloat((Math.random() * 1.5 + 1.8).toFixed(2));
-                const V2 = parseFloat((Math.random() * 4 + 5).toFixed(1));
-                const P2 = parseFloat((Math.random() * 1.2 + 0.9).toFixed(2));
-                const P_eq = ((P1 * V1) + (P2 * V2)) / (V1 + V2);
+    } else {
+        // 8. MEZCLA DE DOS TANQUES CONECTADOS POR VÁLVULA (Ley de Dalton + Gases Ideales)
+        const V1 = parseFloat((Math.random() * 3 + 3).toFixed(1));
+        const P1 = parseFloat((Math.random() * 1.5 + 1.8).toFixed(2));
+        const V2 = parseFloat((Math.random() * 4 + 5).toFixed(1));
+        const P2 = parseFloat((Math.random() * 1.2 + 0.9).toFixed(2));
+        const P_eq = ((P1 * V1) + (P2 * V2)) / (V1 + V2);
 
-                metaVal = parseFloat(P_eq.toFixed(2));
-                texto = `<b>[NIVEL 4 - SISTEMAS INTERCONECTADOS (DALTON)]</b> Dos cilindros rígidos mantenidos a temperatura constante ($300\\text{ K}$) se conectan mediante una válvula de paso inicialmente cerrada. El cilindro A de <b>${V1} L</b> contiene \\(N_2(g)\\) a <b>${P1} atm</b>, y el cilindro B de <b>${V2} L</b> contiene \\(Ar(g)\\) a <b>${P2} atm</b>. Al abrir la válvula y permitir la difusión completa, calcule la <b>presión total de equilibrio (en atm)</b> del sistema.`;
-            }
+        metaVal = parseFloat(P_eq.toFixed(2));
+        texto = `<b>[NIVEL 4 - SISTEMAS INTERCONECTADOS (DALTON)]</b> Dos cilindros rígidos mantenidos a temperatura constante (\\(300\\text{ K}\\)) se conectan mediante una válvula de paso inicialmente cerrada. El cilindro A de <b>${V1} L</b> contiene \\(N_2(g)\\) a <b>${P1} atm</b>, y el cilindro B de <b>${V2} L</b> contiene \\(Ar(g)\\) a <b>${P2} atm</b>. Al abrir la válvula y permitir la difusión completa, calcule la <b>presión total de equilibrio (en atm)</b> del sistema.`;
+    }
             
         // ====================================================
         // 🏆 ÉLITE DE SELECCIÓN: NIVEL 5 - ChemE-Bowl (Racha >= 50)
