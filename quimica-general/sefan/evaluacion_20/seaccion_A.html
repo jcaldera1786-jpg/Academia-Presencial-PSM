@@ -171,6 +171,8 @@
             background: var(--success);
             color: #05180c;
             margin-top: 10px;
+            font-size: 1rem;
+            padding: 17px 22px;
         }
 
         .btn-submit:hover:not(:disabled) {
@@ -191,13 +193,39 @@
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            background: rgba(7, 17, 26, 0.94);
+            gap: 10px;
+            background: rgba(7, 17, 26, 0.95);
             border: 1px solid rgba(56, 189, 248, 0.35);
-            padding: 12px 18px;
+            padding: 12px 16px;
             border-radius: 14px;
             margin-bottom: 22px;
-            font-size: 0.88rem;
+            font-size: 0.85rem;
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .badge-time {
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .badge-wake {
+            background: rgba(34, 197, 94, 0.16);
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            color: #86efac;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-weight: 700;
         }
 
         .badge-warn {
@@ -255,6 +283,21 @@
             text-align: center;
         }
 
+        .cierre-box {
+            background: rgba(34, 197, 94, 0.08);
+            border: 1px dashed rgba(34, 197, 94, 0.45);
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .cierre-box p {
+            margin: 0 0 12px;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+        }
+
         .alert-error {
             margin-top: 14px;
             padding: 12px 14px;
@@ -268,6 +311,32 @@
 
         #examen-section, #confirm-section {
             display: none;
+        }
+
+        .stats-resumen {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .stat-card span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .stat-card strong {
+            font-size: 1.05rem;
+            color: var(--accent);
         }
 
         .log-preview {
@@ -310,7 +379,12 @@
             <div class="instrucciones">
                 <strong>INSTRUCCIONES PARA RESOLVER EL EXAMEN:</strong><br>
                 Evaluación del 20% para el segundo corte. Lea detenidamente cada pregunta y responda de manera clara y concisa. Éxito!!<br>
-                <em>Control de integridad:</em> Este formulario registra los cambios de pestaña o ventana durante la evaluación y valida su inscripción en la <strong>Sección A</strong>.
+                <em>Control de integridad:</em> Ingrese su <strong>número de cédula</strong> y nombre completo para validar su inscripción en la <strong>Sección A</strong>. El sistema mantendrá la pantalla encendida durante la prueba y registrará el tiempo total y los cambios de pantalla.
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="input-cedula">Número de Cédula de Identidad (Obligatorio)</label>
+                <input type="text" id="input-cedula" inputmode="numeric" placeholder="Ej: 28456123" autocomplete="off">
             </div>
 
             <div class="form-group">
@@ -318,12 +392,7 @@
                 <input type="text" id="input-nombre" placeholder="Ej: Ana María Pérez Rivas" autocomplete="off">
             </div>
 
-            <div class="form-group">
-                <label class="field-label" for="input-cedula">Cédula de Identidad</label>
-                <input type="text" id="input-cedula" placeholder="Ej: 28456123" autocomplete="off">
-            </div>
-
-            <button class="btn btn-primary" id="btn-ingresar" onclick="validarIngreso()">Validar Sección A e Iniciar Evaluación</button>
+            <button class="btn btn-primary" id="btn-ingresar" onclick="validarIngreso()">Validar Cédula (Sección A) e Iniciar Evaluación</button>
             <div class="alert-error" id="error-acceso"></div>
         </div>
 
@@ -331,15 +400,17 @@
         <div id="examen-section">
             <div class="status-bar">
                 <div>
-                    Estudiante: <strong id="est-nombre" style="color:var(--accent);"></strong>
-                    (<span id="est-cedula"></span>) · <strong>Sección A</strong>
+                    <strong id="est-nombre" style="color:var(--accent);"></strong>
+                    (<span id="est-cedula"></span>) · <strong>Sec. A</strong>
                 </div>
-                <div class="badge-warn">
-                    Cambios de pantalla: <span id="contador-salidas">0</span>
+                <div class="badges-row">
+                    <div class="badge-time">Tiempo: <span id="reloj-vivo">00:00</span></div>
+                    <div class="badge-wake" id="estado-pantalla">Pantalla activa</div>
+                    <div class="badge-warn">Salidas: <span id="contador-salidas">0</span></div>
                 </div>
             </div>
 
-            <form id="form-evaluacion" onsubmit="enviarEvaluacion(event)">
+            <form id="form-evaluacion" onsubmit="culminarExamen(event)">
                 <!-- Problema 1 -->
                 <article class="problem-card">
                     <div class="problem-header">
@@ -404,15 +475,27 @@
                     <textarea id="resp-p4" required placeholder="Determine el reactivo limitante y calcule y_CO2 en la mezcla gaseosa final..."></textarea>
                 </article>
 
-                <button type="submit" class="btn btn-submit" id="btn-enviar">Enviar Evaluación y Registrar Bitácora</button>
+                <!-- BOTÓN DE CULMINACIÓN Y CIERRE DE TIEMPO -->
+                <div class="cierre-box">
+                    <p>Al presionar el botón inferior se detendrá el cronómetro oficial de su prueba, se registrará la hora de cierre y se enviarán sus respuestas.</p>
+                    <button type="submit" class="btn btn-submit" id="btn-enviar">Culminar Examen y Registrar Hora de Cierre</button>
+                </div>
                 <div class="alert-error" id="error-envio"></div>
             </form>
         </div>
 
         <!-- PASO 3: CONFIRMACIÓN -->
         <div id="confirm-section">
-            <h2 style="color:var(--success); margin-top:0;">Evaluación Registrada</h2>
+            <h2 style="color:var(--success); margin-top:0;">Examen Culminado y Registrado</h2>
             <p id="resumen-envio"></p>
+
+            <div class="stats-resumen">
+                <div class="stat-card"><span>Hora de Apertura</span><strong id="stat-apertura">—</strong></div>
+                <div class="stat-card"><span>Hora de Cierre</span><strong id="stat-cierre">—</strong></div>
+                <div class="stat-card"><span>Duración Total</span><strong id="stat-duracion">—</strong></div>
+                <div class="stat-card"><span>Cambios de Pantalla</span><strong id="stat-salidas">0</strong></div>
+            </div>
+
             <div class="log-preview" id="bitacora-resumen"></div>
         </div>
     </div>
@@ -428,10 +511,8 @@
     // =========================================================================
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwvI1MEpUrqSYWEE9PTr9HlU1w201eUj_MsJselF7F95DvBKZ1iAVqIHtxGWw69Ahdu/exec";
 
-    // Agrega aquí la cédula y nombre de cada estudiante inscrito en la Sección A.
-    // Se comparan normalizados (sin tildes, en mayúsculas y cédula solo dígitos).
     const PADRON_SECCION_A = [
-        { cedula: "11282631", nombre: "JOSE ANGEL CALDERA LUZARDO" }, // Prueba docente
+        { cedula: "11282631", nombre: "JOSE ANGEL CALDERA LUZARDO" },
         { cedula: "30123456", nombre: "ESTUDIANTE EJEMPLO UNO" },
         { cedula: "30654321", nombre: "ESTUDIANTE EJEMPLO DOS" }
     ];
@@ -451,21 +532,88 @@
 
     let estudianteActual = null;
     let evaluacionActiva = false;
-    let timestampInicio = null;
+    let inicioMs = null;
+    let timestampInicioISO = null;
+    let horaInicioLocal = "";
+    let intervaloReloj = null;
     let ultimaSalidaMs = null;
     let eventosPantalla = [];
+    let wakeLockSentinel = null;
 
-    function validarIngreso() {
-        const nombreInput = document.getElementById("input-nombre").value;
+    // =========================================================================
+    // 2. SCREEN WAKE LOCK API (EVITA QUE EL TELÉFONO APAGUE LA PANTALLA)
+    // =========================================================================
+    async function activarPantallaEncendida() {
+        const badgeWake = document.getElementById("estado-pantalla");
+        if (!("wakeLock" in navigator)) {
+            badgeWake.innerText = "Pantalla manual";
+            badgeWake.style.opacity = "0.75";
+            return;
+        }
+        try {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            badgeWake.innerText = "Pantalla fija ON";
+            wakeLockSentinel.addEventListener("release", () => {
+                if (evaluacionActiva) {
+                    badgeWake.innerText = "Pantalla liberada";
+                }
+            });
+        } catch (err) {
+            badgeWake.innerText = "Pantalla manual";
+            console.warn("No se pudo activar Wake Lock:", err.message);
+        }
+    }
+
+    async function liberarPantallaEncendida() {
+        if (wakeLockSentinel) {
+            try {
+                await wakeLockSentinel.release();
+                wakeLockSentinel = null;
+            } catch (_) {}
+        }
+    }
+
+    // =========================================================================
+    // 3. CRONÓMETRO ENTRE APERTURA Y CIERRE DEL EXAMEN
+    // =========================================================================
+    function formatearDuracion(ms) {
+        const totalSeg = Math.max(0, Math.floor(ms / 1000));
+        const horas = Math.floor(totalSeg / 3600);
+        const minutos = Math.floor((totalSeg % 3600) / 60);
+        const segundos = totalSeg % 60;
+        const pad = n => String(n).padStart(2, "0");
+        return horas > 0
+            ? `${pad(horas)}:${pad(minutos)}:${pad(segundos)}`
+            : `${pad(minutos)}:${pad(segundos)}`;
+    }
+
+    function iniciarCronometro() {
+        intervaloReloj = setInterval(() => {
+            if (!evaluacionActiva || !inicioMs) return;
+            document.getElementById("reloj-vivo").innerText = formatearDuracion(Date.now() - inicioMs);
+        }, 1000);
+    }
+
+    // =========================================================================
+    // 4. VALIDACIÓN DE INGRESO POR CÉDULA (SECCIÓN A)
+    // =========================================================================
+    async function validarIngreso() {
         const cedulaInput = document.getElementById("input-cedula").value;
+        const nombreInput = document.getElementById("input-nombre").value;
         const errorBox = document.getElementById("error-acceso");
 
         const ciNorm = normalizarCedula(cedulaInput);
         const nomNorm = normalizarTexto(nombreInput);
 
-        if (!ciNorm || !nomNorm) {
+        if (!ciNorm || ciNorm.length < 6) {
             errorBox.style.display = "block";
-            errorBox.innerText = "Debe ingresar su Nombre y Apellido y su Cédula de Identidad.";
+            errorBox.innerText = "Debe ingresar un número de cédula de identidad válido para entrar.";
+            return;
+        }
+
+        if (!nomNorm) {
+            errorBox.style.display = "block";
+            errorBox.innerText = "Debe ingresar su Nombre y Apellido.";
             return;
         }
 
@@ -473,12 +621,11 @@
 
         if (!inscrito) {
             errorBox.style.display = "block";
-            errorBox.innerHTML = "<strong>Acceso denegado:</strong> La cédula ingresada no figura en el listado oficial de la <strong>Sección A</strong>.";
+            errorBox.innerHTML = "<strong>Acceso denegado:</strong> La cédula <strong>" + ciNorm + "</strong> no figura en el listado oficial de la <strong>Sección A</strong>.";
             registrarIntentoNoAutorizado(nombreInput.trim(), ciNorm, "Cédula fuera de la Sección A");
             return;
         }
 
-        // Coincidencia flexible de nombre (permite segundo nombre/apellido o coincidencia exacta)
         const partesIngresadas = nomNorm.split(" ").filter(Boolean);
         const coincideNombre =
             nomNorm === inscrito.nombre ||
@@ -486,7 +633,7 @@
 
         if (!coincideNombre) {
             errorBox.style.display = "block";
-            errorBox.innerHTML = "<strong>Verificación fallida:</strong> El nombre ingresado no coincide con el registro de la cédula en la <strong>Sección A</strong>.";
+            errorBox.innerHTML = "<strong>Verificación fallida:</strong> El nombre ingresado no corresponde con la cédula <strong>" + ciNorm + "</strong> en la <strong>Sección A</strong>.";
             return;
         }
 
@@ -505,8 +652,14 @@
         document.getElementById("est-nombre").innerText = estudianteActual.nombre;
         document.getElementById("est-cedula").innerText = "C.I. " + estudianteActual.cedula;
 
+        const ahora = new Date();
+        inicioMs = ahora.getTime();
+        timestampInicioISO = ahora.toISOString();
+        horaInicioLocal = ahora.toLocaleTimeString("es-VE");
         evaluacionActiva = true;
-        timestampInicio = new Date().toISOString();
+
+        iniciarCronometro();
+        await activarPantallaEncendida();
 
         if (window.MathJax && MathJax.typesetPromise) {
             MathJax.typesetPromise();
@@ -514,7 +667,7 @@
     }
 
     // =========================================================================
-    // 2. REGISTRO DE CAMBIOS DE PANTALLA / PESTAÑA / FOCO
+    // 5. REGISTRO DE CAMBIOS DE PANTALLA / PESTAÑA / FOCO
     // =========================================================================
     function registrarEventoPantalla(tipo, detalle) {
         if (!evaluacionActiva) return;
@@ -532,31 +685,32 @@
         document.getElementById("contador-salidas").innerText = eventosPantalla.length;
     }
 
-    document.addEventListener("visibilitychange", () => {
+    document.addEventListener("visibilitychange", async () => {
         if (!evaluacionActiva) return;
         if (document.hidden) {
             ultimaSalidaMs = Date.now();
-            registrarEventoPantalla("OCULTA_PESTANA", "El usuario cambió de pestaña o minimizó la ventana.");
+            registrarEventoPantalla("OCULTA_PESTANA", "El usuario cambió de pestaña o minimizó la pantalla.");
         } else {
             const fueraSeg = ultimaSalidaMs ? ((Date.now() - ultimaSalidaMs) / 1000).toFixed(1) : "N/D";
             ultimaSalidaMs = null;
             registrarEventoPantalla("RETORNO_PESTANA", `Regresó a la evaluación tras ${fueraSeg} s fuera de vista.`);
+            // Reactivar Wake Lock automáticamente al volver a la pestaña
+            await activarPantallaEncendida();
         }
     });
 
     window.addEventListener("blur", () => {
         if (!evaluacionActiva || document.hidden) return;
-        registrarEventoPantalla("PERDIDA_FOCO", "La ventana perdió el foco (posible cambio de aplicación o pantalla).");
+        registrarEventoPantalla("PERDIDA_FOCO", "La ventana perdió el foco (posible cambio de aplicación o ventana).");
     });
 
     // =========================================================================
-    // 3. ENVÍO DE EVALUACIÓN Y BITÁCORA
+    // 6. BOTÓN DE CULMINACIÓN Y CIERRE DE TIEMPO
     // =========================================================================
-    async function enviarEvaluacion(event) {
+    async function culminarExamen(event) {
         event.preventDefault();
-        if (!estudianteActual) return;
+        if (!estudianteActual || !evaluacionActiva) return;
 
-        const btnEnviar = document.getElementById("btn-enviar");
         const errorEnvio = document.getElementById("error-envio");
         errorEnvio.style.display = "none";
 
@@ -569,13 +723,31 @@
 
         if (!respuestas.problema1 || !respuestas.problema2 || !respuestas.problema3 || !respuestas.problema4) {
             errorEnvio.style.display = "block";
-            errorEnvio.innerText = "Por favor complete el desarrollo de los 4 problemas antes de enviar.";
+            errorEnvio.innerText = "Por favor complete el desarrollo de los 4 problemas antes de culminar el examen.";
             return;
         }
 
+        const confirmar = confirm(
+            "¿Confirma que ha culminado su examen?\n\n" +
+            "Al aceptar se detendrá el reloj, se marcará su hora oficial de cierre y no podrá editar sus respuestas."
+        );
+        if (!confirmar) return;
+
+        // Marcar cierre exacto y detener reloj
+        const ahoraCierre = new Date();
+        const cierreMs = ahoraCierre.getTime();
+        const duracionMs = cierreMs - inicioMs;
+        const duracionSegundos = Math.round(duracionMs / 1000);
+        const duracionFormateada = formatearDuracion(duracionMs);
+        const horaCierreLocal = ahoraCierre.toLocaleTimeString("es-VE");
+
         evaluacionActiva = false;
+        if (intervaloReloj) clearInterval(intervaloReloj);
+        await liberarPantallaEncendida();
+
+        const btnEnviar = document.getElementById("btn-enviar");
         btnEnviar.disabled = true;
-        btnEnviar.innerText = "REGISTRANDO EVALUACIÓN...";
+        btnEnviar.innerText = "CERRANDO Y REGISTRANDO EXAMEN...";
 
         const payload = {
             tipoRegistro: "EVALUACION_20_CORTE2_SEC_A",
@@ -586,8 +758,12 @@
             corte: estudianteActual.corte,
             lapso: estudianteActual.lapso,
             fechaExamen: "07/12/2026",
-            inicioSesion: timestampInicio,
-            finEnvio: new Date().toISOString(),
+            inicioSesion: timestampInicioISO,
+            finEnvio: ahoraCierre.toISOString(),
+            horaAperturaLocal: horaInicioLocal,
+            horaCierreLocal: horaCierreLocal,
+            duracionSegundos: duracionSegundos,
+            duracionFormateada: duracionFormateada,
             cambiosPantallaTotal: eventosPantalla.length,
             bitacoraPantalla: eventosPantalla,
             respuestas: respuestas
@@ -607,8 +783,12 @@
         document.getElementById("examen-section").style.display = "none";
         document.getElementById("confirm-section").style.display = "block";
         document.getElementById("resumen-envio").innerHTML =
-            `Se ha procesado el envío de <strong>${estudianteActual.nombre}</strong> (C.I. <strong>${estudianteActual.cedula}</strong>, Sección <strong>${estudianteActual.seccion}</strong>). ` +
-            `Cambios de pantalla registrados: <strong>${eventosPantalla.length}</strong>.`;
+            `Entrega cerrada para <strong>${estudianteActual.nombre}</strong> (C.I. <strong>${estudianteActual.cedula}</strong>, Sección <strong>${estudianteActual.seccion}</strong>).`;
+
+        document.getElementById("stat-apertura").innerText = horaInicioLocal;
+        document.getElementById("stat-cierre").innerText = horaCierreLocal;
+        document.getElementById("stat-duracion").innerText = `${duracionFormateada} (${duracionSegundos} s)`;
+        document.getElementById("stat-salidas").innerText = eventosPantalla.length;
 
         const logHtml = eventosPantalla.length === 0
             ? "<div>No se registraron cambios de pestaña ni pérdidas de foco durante la prueba.</div>"
