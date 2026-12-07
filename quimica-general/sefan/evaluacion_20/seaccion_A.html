@@ -198,8 +198,20 @@
             border: 1px solid rgba(56, 189, 248, 0.35);
             padding: 12px 16px;
             border-radius: 14px;
-            margin-bottom: 22px;
+            margin-bottom: 14px;
             font-size: 0.85rem;
+        }
+
+        .aviso-advertencia {
+            display: none;
+            margin-bottom: 18px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(239, 68, 68, 0.55);
+            color: #fecaca;
+            font-size: 0.92rem;
+            line-height: 1.45;
         }
 
         .badges-row {
@@ -374,25 +386,20 @@
             </div>
         </div>
 
-        <!-- PASO 1: VALIDACIÓN DE ESTUDIANTE DE LA SECCIÓN A -->
+        <!-- PASO 1: INGRESO SOLO CON CÉDULA OBLIGATORIA -->
         <div id="acceso-section">
             <div class="instrucciones">
                 <strong>INSTRUCCIONES PARA RESOLVER EL EXAMEN:</strong><br>
                 Evaluación del 20% para el segundo corte. Lea detenidamente cada pregunta y responda de manera clara y concisa. Éxito!!<br>
-                <em>Control de integridad:</em> Ingrese su <strong>número de cédula</strong> y nombre completo para validar su inscripción en la <strong>Sección A</strong>. El sistema mantendrá la pantalla encendida durante la prueba y registrará el tiempo total y los cambios de pantalla.
+                <em>Control de integridad:</em> Ingrese únicamente su <strong>número de cédula</strong> para iniciar la evaluación en la <strong>Sección A</strong>. El sistema muestra hasta 3 advertencias por cambio de pantalla y registra el total de salidas en su fila.
             </div>
 
             <div class="form-group">
                 <label class="field-label" for="input-cedula">Número de Cédula de Identidad (Obligatorio)</label>
-                <input type="text" id="input-cedula" inputmode="numeric" placeholder="Ej: 28456123" autocomplete="off">
+                <input type="text" id="input-cedula" inputmode="numeric" placeholder="Ej: 28456123" autocomplete="off" required>
             </div>
 
-            <div class="form-group">
-                <label class="field-label" for="input-nombre">Nombre y Apellido</label>
-                <input type="text" id="input-nombre" placeholder="Ej: Ana María Pérez Rivas" autocomplete="off">
-            </div>
-
-            <button class="btn btn-primary" id="btn-ingresar" onclick="validarIngreso()">Validar Cédula (Sección A) e Iniciar Evaluación</button>
+            <button class="btn btn-primary" id="btn-ingresar" onclick="validarIngreso()">Ingresar con Cédula (Sección A) e Iniciar Evaluación</button>
             <div class="alert-error" id="error-acceso"></div>
         </div>
 
@@ -400,8 +407,7 @@
         <div id="examen-section">
             <div class="status-bar">
                 <div>
-                    <strong id="est-nombre" style="color:var(--accent);"></strong>
-                    (<span id="est-cedula"></span>) · <strong>Sec. A</strong>
+                    <strong id="est-cedula" style="color:var(--accent);"></strong> · <strong>Sec. A</strong>
                 </div>
                 <div class="badges-row">
                     <div class="badge-time">Tiempo: <span id="reloj-vivo">00:00</span></div>
@@ -409,6 +415,8 @@
                     <div class="badge-warn">Salidas: <span id="contador-salidas">0</span></div>
                 </div>
             </div>
+
+            <div id="aviso-advertencia" class="aviso-advertencia"></div>
 
             <form id="form-evaluacion" onsubmit="culminarExamen(event)">
                 <!-- Problema 1 -->
@@ -506,25 +514,8 @@
 </div>
 
 <script>
-    // =========================================================================
-    // 1. CONFIGURACIÓN DEL PADRÓN DE LA SECCIÓN A Y ENDPOINT
-    // =========================================================================
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8upR3DGLH3mudFy59XcgDSEI81SB2rT5wFol87O4Q3ii9aayQOf2omgPcDvSIk0X3ww/exec";
-
-    const PADRON_SECCION_A = [
-        { cedula: "11282631", nombre: "JOSE ANGEL CALDERA LUZARDO" },
-        { cedula: "30123456", nombre: "ESTUDIANTE EJEMPLO UNO" },
-        { cedula: "30654321", nombre: "ESTUDIANTE EJEMPLO DOS" }
-    ];
-
-    function normalizarTexto(str) {
-        return (str || "")
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/\s+/g, " ")
-            .trim()
-            .toUpperCase();
-    }
+    const MAX_ADVERTENCIAS = 3;
 
     function normalizarCedula(ci) {
         return (ci || "").replace(/\D/g, "").trim();
@@ -537,12 +528,11 @@
     let horaInicioLocal = "";
     let intervaloReloj = null;
     let ultimaSalidaMs = null;
+    let ultimoEventoMs = 0;
     let eventosPantalla = [];
+    let totalSalidas = 0;
     let wakeLockSentinel = null;
 
-    // =========================================================================
-    // 2. SCREEN WAKE LOCK API (EVITA QUE EL TELÉFONO APAGUE LA PANTALLA)
-    // =========================================================================
     async function activarPantallaEncendida() {
         const badgeWake = document.getElementById("estado-pantalla");
         if (!("wakeLock" in navigator)) {
@@ -560,7 +550,6 @@
             });
         } catch (err) {
             badgeWake.innerText = "Pantalla manual";
-            console.warn("No se pudo activar Wake Lock:", err.message);
         }
     }
 
@@ -573,9 +562,6 @@
         }
     }
 
-    // =========================================================================
-    // 3. CRONÓMETRO ENTRE APERTURA Y CIERRE DEL EXAMEN
-    // =========================================================================
     function formatearDuracion(ms) {
         const totalSeg = Math.max(0, Math.floor(ms / 1000));
         const horas = Math.floor(totalSeg / 3600);
@@ -594,51 +580,19 @@
         }, 1000);
     }
 
-    // =========================================================================
-    // 4. VALIDACIÓN DE INGRESO POR CÉDULA (SECCIÓN A)
-    // =========================================================================
     async function validarIngreso() {
         const cedulaInput = document.getElementById("input-cedula").value;
-        const nombreInput = document.getElementById("input-nombre").value;
         const errorBox = document.getElementById("error-acceso");
-
         const ciNorm = normalizarCedula(cedulaInput);
-        const nomNorm = normalizarTexto(nombreInput);
 
-        if (!ciNorm || ciNorm.length < 6) {
+        if (!ciNorm || ciNorm.length < 7) {
             errorBox.style.display = "block";
-            errorBox.innerText = "Debe ingresar un número de cédula de identidad válido para entrar.";
-            return;
-        }
-
-        if (!nomNorm) {
-            errorBox.style.display = "block";
-            errorBox.innerText = "Debe ingresar su Nombre y Apellido.";
-            return;
-        }
-
-        const inscrito = PADRON_SECCION_A.find(est => est.cedula === ciNorm);
-
-        if (!inscrito) {
-            errorBox.style.display = "block";
-            errorBox.innerHTML = "<strong>Acceso denegado:</strong> La cédula <strong>" + ciNorm + "</strong> no figura en el listado oficial de la <strong>Sección A</strong>.";
-            registrarIntentoNoAutorizado(nombreInput.trim(), ciNorm, "Cédula fuera de la Sección A");
-            return;
-        }
-
-        const partesIngresadas = nomNorm.split(" ").filter(Boolean);
-        const coincideNombre =
-            nomNorm === inscrito.nombre ||
-            partesIngresadas.every(p => p.length > 1 && inscrito.nombre.includes(p));
-
-        if (!coincideNombre) {
-            errorBox.style.display = "block";
-            errorBox.innerHTML = "<strong>Verificación fallida:</strong> El nombre ingresado no corresponde con la cédula <strong>" + ciNorm + "</strong> en la <strong>Sección A</strong>.";
+            errorBox.innerText = "Debe ingresar un número de cédula válido para iniciar.";
             return;
         }
 
         estudianteActual = {
-            nombre: nombreInput.trim(),
+            nombre: "",
             cedula: ciNorm,
             seccion: "A",
             asignatura: "Química I",
@@ -649,7 +603,6 @@
         errorBox.style.display = "none";
         document.getElementById("acceso-section").style.display = "none";
         document.getElementById("examen-section").style.display = "block";
-        document.getElementById("est-nombre").innerText = estudianteActual.nombre;
         document.getElementById("est-cedula").innerText = "C.I. " + estudianteActual.cedula;
 
         const ahora = new Date();
@@ -666,47 +619,96 @@
         }
     }
 
-    // =========================================================================
-    // 5. REGISTRO DE CAMBIOS DE PANTALLA / PESTAÑA / FOCO
-    // =========================================================================
+    function mostrarAdvertenciaPantalla(numSalida) {
+        const caja = document.getElementById("aviso-advertencia");
+        if (!caja) return;
+        caja.style.display = "block";
+
+        if (numSalida <= MAX_ADVERTENCIAS) {
+            caja.innerHTML =
+                `<strong>Advertencia ${numSalida} de ${MAX_ADVERTENCIAS}:</strong> ` +
+                `Se detectó un cambio de pantalla o pestaña. Evite salir del examen; este conteo queda registrado en su fila.`;
+        } else {
+            caja.innerHTML =
+                `<strong>Advertencias agotadas (${numSalida} cambios registrados):</strong> ` +
+                `Cada salida adicional sigue quedando anotada junto a su cédula.`;
+        }
+    }
+
     function registrarEventoPantalla(tipo, detalle) {
         if (!evaluacionActiva) return;
 
-        const ahora = new Date();
-        const registro = {
+        const ahoraMs = Date.now();
+        const ultimo = eventosPantalla[eventosPantalla.length - 1];
+        if (ultimo && (ahoraMs - ultimoEventoMs) < 600) {
+            return;
+        }
+        ultimoEventoMs = ahoraMs;
+
+        const ahora = new Date(ahoraMs);
+        const esSalida = tipo === "OCULTA_PESTANA" || tipo === "PERDIDA_FOCO";
+
+        eventosPantalla.push({
             numero: eventosPantalla.length + 1,
             tipo: tipo,
             detalle: detalle,
             timestamp: ahora.toISOString(),
             horaLocal: ahora.toLocaleTimeString("es-VE")
-        };
+        });
 
-        eventosPantalla.push(registro);
-        document.getElementById("contador-salidas").innerText = eventosPantalla.length;
+        if (esSalida) {
+            totalSalidas += 1;
+            document.getElementById("contador-salidas").innerText = totalSalidas;
+            mostrarAdvertenciaPantalla(totalSalidas);
+        }
     }
 
     document.addEventListener("visibilitychange", async () => {
         if (!evaluacionActiva) return;
         if (document.hidden) {
             ultimaSalidaMs = Date.now();
-            registrarEventoPantalla("OCULTA_PESTANA", "El usuario cambió de pestaña o minimizó la pantalla.");
+            registrarEventoPantalla("OCULTA_PESTANA", "Cambió de pestaña, app o minimizó la pantalla.");
         } else {
             const fueraSeg = ultimaSalidaMs ? ((Date.now() - ultimaSalidaMs) / 1000).toFixed(1) : "N/D";
             ultimaSalidaMs = null;
-            registrarEventoPantalla("RETORNO_PESTANA", `Regresó a la evaluación tras ${fueraSeg} s fuera de vista.`);
-            // Reactivar Wake Lock automáticamente al volver a la pestaña
+            registrarEventoPantalla("RETORNO_PESTANA", `Regresó al examen tras ${fueraSeg} s.`);
             await activarPantallaEncendida();
         }
     });
 
     window.addEventListener("blur", () => {
         if (!evaluacionActiva || document.hidden) return;
-        registrarEventoPantalla("PERDIDA_FOCO", "La ventana perdió el foco (posible cambio de aplicación o ventana).");
+        registrarEventoPantalla("PERDIDA_FOCO", "La ventana perdió el foco.");
     });
 
-    // =========================================================================
-    // 6. BOTÓN DE CULMINACIÓN Y CIERRE DE TIEMPO
-    // =========================================================================
+    function construirPayload(ahoraCierre, respuestas, tipoRegistro = "EVALUACION_20_CORTE2_SEC_A") {
+        const cierreMs = ahoraCierre.getTime();
+        const duracionMs = Math.max(0, cierreMs - inicioMs);
+        const duracionSegundos = Math.round(duracionMs / 1000);
+        const duracionFormateada = formatearDuracion(duracionMs);
+        const horaCierreLocal = ahoraCierre.toLocaleTimeString("es-VE");
+
+        return {
+            tipoRegistro: tipoRegistro,
+            estudiante: estudianteActual.nombre,
+            cedula: estudianteActual.cedula,
+            seccion: estudianteActual.seccion,
+            asignatura: estudianteActual.asignatura,
+            corte: estudianteActual.corte,
+            lapso: estudianteActual.lapso,
+            fechaExamen: "07/12/2026",
+            inicioSesion: timestampInicioISO,
+            finEnvio: ahoraCierre.toISOString(),
+            horaAperturaLocal: horaInicioLocal,
+            horaCierreLocal: horaCierreLocal,
+            duracionSegundos: duracionSegundos,
+            duracionFormateada: duracionFormateada,
+            cambiosPantallaTotal: totalSalidas,
+            bitacoraPantalla: eventosPantalla,
+            respuestas: respuestas
+        };
+    }
+
     async function culminarExamen(event) {
         event.preventDefault();
         if (!estudianteActual || !evaluacionActiva) return;
@@ -733,10 +735,8 @@
         );
         if (!confirmar) return;
 
-        // Marcar cierre exacto y detener reloj
         const ahoraCierre = new Date();
-        const cierreMs = ahoraCierre.getTime();
-        const duracionMs = cierreMs - inicioMs;
+        const duracionMs = Math.max(0, ahoraCierre.getTime() - inicioMs);
         const duracionSegundos = Math.round(duracionMs / 1000);
         const duracionFormateada = formatearDuracion(duracionMs);
         const horaCierreLocal = ahoraCierre.toLocaleTimeString("es-VE");
@@ -749,31 +749,13 @@
         btnEnviar.disabled = true;
         btnEnviar.innerText = "CERRANDO Y REGISTRANDO EXAMEN...";
 
-        const payload = {
-            tipoRegistro: "EVALUACION_20_CORTE2_SEC_A",
-            estudiante: estudianteActual.nombre,
-            cedula: estudianteActual.cedula,
-            seccion: estudianteActual.seccion,
-            asignatura: estudianteActual.asignatura,
-            corte: estudianteActual.corte,
-            lapso: estudianteActual.lapso,
-            fechaExamen: "07/12/2026",
-            inicioSesion: timestampInicioISO,
-            finEnvio: ahoraCierre.toISOString(),
-            horaAperturaLocal: horaInicioLocal,
-            horaCierreLocal: horaCierreLocal,
-            duracionSegundos: duracionSegundos,
-            duracionFormateada: duracionFormateada,
-            cambiosPantallaTotal: eventosPantalla.length,
-            bitacoraPantalla: eventosPantalla,
-            respuestas: respuestas
-        };
+        const payload = construirPayload(ahoraCierre, respuestas);
 
         try {
             await fetch(GOOGLE_SCRIPT_URL, {
                 method: "POST",
                 mode: "no-cors",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "text/plain;charset=UTF-8" },
                 body: JSON.stringify(payload)
             });
         } catch (err) {
@@ -783,12 +765,12 @@
         document.getElementById("examen-section").style.display = "none";
         document.getElementById("confirm-section").style.display = "block";
         document.getElementById("resumen-envio").innerHTML =
-            `Entrega cerrada para <strong>${estudianteActual.nombre}</strong> (C.I. <strong>${estudianteActual.cedula}</strong>, Sección <strong>${estudianteActual.seccion}</strong>).`;
+            `Entrega cerrada para C.I. <strong>${estudianteActual.cedula}</strong>, Sección <strong>${estudianteActual.seccion}</strong>.`;
 
         document.getElementById("stat-apertura").innerText = horaInicioLocal;
         document.getElementById("stat-cierre").innerText = horaCierreLocal;
         document.getElementById("stat-duracion").innerText = `${duracionFormateada} (${duracionSegundos} s)`;
-        document.getElementById("stat-salidas").innerText = eventosPantalla.length;
+        document.getElementById("stat-salidas").innerText = totalSalidas;
 
         const logHtml = eventosPantalla.length === 0
             ? "<div>No se registraron cambios de pestaña ni pérdidas de foco durante la prueba.</div>"
@@ -798,22 +780,6 @@
 
         document.getElementById("bitacora-resumen").innerHTML =
             `<strong>Bitácora de pantalla capturada:</strong><br><br>${logHtml}`;
-    }
-
-    function registrarIntentoNoAutorizado(nombre, cedula, motivo) {
-        const payload = {
-            tipoRegistro: "INTENTO_NO_AUTORIZADO_SEC_A",
-            estudiante: nombre,
-            cedula: cedula,
-            seccion: "A",
-            motivo: motivo,
-            timestamp: new Date().toISOString()
-        };
-        fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            body: JSON.stringify(payload)
-        }).catch(() => {});
     }
 </script>
 </body>
