@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IUPSM — Evaluación 20% (2do Corte) | Química I — Sección A</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            },
+            chtml: { scale: 1.05 }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+    <style>
+        :root {
+            --bg-dark: #07111a;
+            --panel-bg: rgba(12, 25, 38, 0.88);
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --border-subtle: rgba(255, 255, 255, 0.14);
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --gold: #facc15;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top, #0f2942 0%, var(--bg-dark) 70%);
+            color: var(--text-main);
+            padding: 28px 16px 48px;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 28px 32px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        .header-inst {
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+        }
+
+        .inst-title {
+            font-size: 0.82rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 1.45rem;
+            line-height: 1.3;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            font-size: 0.86rem;
+            background: var(--card-bg);
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .meta-item span {
+            color: var(--text-muted);
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .meta-item strong {
+            color: var(--text-main);
+        }
+
+        .instrucciones {
+            background: rgba(250, 204, 21, 0.08);
+            border-left: 4px solid var(--gold);
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label.field-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #e2e8f0;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            color: var(--text-main);
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.96rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+        }
+
+        textarea {
+            min-height: 115px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.2s, opacity 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #041019;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-submit {
+            background: var(--success);
+            color: #05180c;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .status-bar {
+            position: sticky;
+            top: 12px;
+            z-index: 20;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: rgba(7, 17, 26, 0.94);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 12px 18px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            font-size: 0.88rem;
+        }
+
+        .badge-warn {
+            background: rgba(239, 68, 68, 0.18);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .problem-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-left: 5px solid var(--accent);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .problem-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .problem-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--gold);
+        }
+
+        .problem-pts {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .problem-statement {
+            font-size: 1rem;
+            line-height: 1.65;
+            margin-bottom: 16px;
+        }
+
+        .eq-box {
+            margin: 12px 0;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.32);
+            border-radius: 10px;
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .alert-error {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fecaca;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        #examen-section, #confirm-section {
+            display: none;
+        }
+
+        .log-preview {
+            margin-top: 16px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 0.84rem;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <div class="header-inst">
+            <div class="inst-title">Instituto Universitario Politécnico "Santiago Mariño" — División de Admisión y Control de Estudios</div>
+            <h1>Evaluación 20% — 2do Corte (Química I)</h1>
+            <div class="meta-grid">
+                <div class="meta-item"><span>Asignatura</span><strong>Química I</strong></div>
+                <div class="meta-item"><span>Tema</span><strong>Estequiometría de reacción, gases y soluciones</strong></div>
+                <div class="meta-item"><span>Profesor</span><strong>José Caldera</strong></div>
+                <div class="meta-item"><span>Sección / Aula / Turno</span><strong>Sección A · Aula 05 · Diurno</strong></div>
+                <div class="meta-item"><span>Ponderación / Corte</span><strong>20% · 2do Corte</strong></div>
+                <div class="meta-item"><span>Fecha / Lapso</span><strong>07/12/2026 · 2026-2</strong></div>
+            </div>
+        </div>
+
+        <!-- PASO 1: VALIDACIÓN DE ESTUDIANTE DE LA SECCIÓN A -->
+        <div id="acceso-section">
+            <div class="instrucciones">
+                <strong>INSTRUCCIONES PARA RESOLVER EL EXAMEN:</strong><br>
+                Evaluación del 20% para el segundo corte. Lea detenidamente cada pregunta y responda de manera clara y concisa. Éxito!!<br>
+                <em>Control de integridad:</em> Este formulario registra los cambios de pestaña o ventana durante la evaluación y valida su inscripción en la <strong>Sección A</strong>.
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="input-nombre">Nombre y Apellido</label>
+                <input type="text" id="input-nombre" placeholder="Ej: Ana María Pérez Rivas" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="input-cedula">Cédula de Identidad</label>
+                <input type="text" id="input-cedula" placeholder="Ej: 28456123" autocomplete="off">
+            </div>
+
+            <button class="btn btn-primary" id="btn-ingresar" onclick="validarIngreso()">Validar Sección A e Iniciar Evaluación</button>
+            <div class="alert-error" id="error-acceso"></div>
+        </div>
+
+        <!-- PASO 2: EVALUACIÓN -->
+        <div id="examen-section">
+            <div class="status-bar">
+                <div>
+                    Estudiante: <strong id="est-nombre" style="color:var(--accent);"></strong>
+                    (<span id="est-cedula"></span>) · <strong>Sección A</strong>
+                </div>
+                <div class="badge-warn">
+                    Cambios de pantalla: <span id="contador-salidas">0</span>
+                </div>
+            </div>
+
+            <form id="form-evaluacion" onsubmit="enviarEvaluacion(event)">
+                <!-- Problema 1 -->
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <span class="problem-title">Problema 1 — Estequiometría gas-gas a P y T constantes</span>
+                        <span class="problem-pts">5 pts</span>
+                    </div>
+                    <div class="problem-statement">
+                        En un reactor a presión y temperatura constantes se alimentan \(15.0\text{ L}\) de \(\text{N}_2(\text{g})\) y \(36.0\text{ L}\) de \(\text{H}_2(\text{g})\) según:
+                        <div class="eq-box">
+                            \[\text{N}_2(\text{g}) + 3\text{H}_2(\text{g}) \longrightarrow 2\text{NH}_3(\text{g})\]
+                        </div>
+                        Determine el reactivo limitante y calcule el volumen (en \(\text{L}\)) del reactivo en exceso que queda sin reaccionar.
+                    </div>
+                    <label class="field-label" for="resp-p1">Desarrollo, reactivo limitante y volumen en exceso (L):</label>
+                    <textarea id="resp-p1" required placeholder="Indique el reactivo limitante, el cálculo estequiométrico a P y T constantes y el volumen restante en L..."></textarea>
+                </article>
+
+                <!-- Problema 2 -->
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <span class="problem-title">Problema 2 — Mezcla de tanques interconectados (Ley de Dalton)</span>
+                        <span class="problem-pts">5 pts</span>
+                    </div>
+                    <div class="problem-statement">
+                        Dos tanques rígidos a temperatura constante se conectan mediante una válvula inicialmente cerrada: el tanque A de \(4.0\text{ L}\) contiene \(\text{N}_2(\text{g})\) a \(2.20\text{ atm}\) y el tanque B de \(6.0\text{ L}\) contiene \(\text{Ar}(\text{g})\) a \(1.40\text{ atm}\). Al abrir la válvula y alcanzar el equilibrio, calcule la presión total final (en \(\text{atm}\)).
+                    </div>
+                    <label class="field-label" for="resp-p2">Desarrollo, presiones parciales y presión total final (atm):</label>
+                    <textarea id="resp-p2" required placeholder="Aplique Boyle y Ley de Dalton para hallar P_total en atm..."></textarea>
+                </article>
+
+                <!-- Problema 3 -->
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <span class="problem-title">Problema 3 — Gases reales: Ecuación de Van der Waals</span>
+                        <span class="problem-pts">5 pts</span>
+                    </div>
+                    <div class="problem-statement">
+                        Calcule la presión real (en \(\text{atm}\)) ejercida por \(2.0\text{ moles}\) de metano (\(\text{CH}_4\)) en un recipiente rígido de \(5.0\text{ L}\) a \(300\text{ K}\).
+                        <div class="eq-box">
+                            \[\left(P + \frac{an^2}{V^2}\right)(V - nb) = nRT\]
+                        </div>
+                        Datos para \(\text{CH}_4\): \(a = 2.253\ \text{L}^2\cdot\text{atm}/\text{mol}^2\) y \(b = 0.04278\ \text{L}/\text{mol}\).
+                    </div>
+                    <label class="field-label" for="resp-p3">Sustitución y cálculo de la presión real (atm):</label>
+                    <textarea id="resp-p3" required placeholder="Indique el valor de R utilizado, sustituya n, V, T, a y b, y reporte P en atm..."></textarea>
+                </article>
+
+                <!-- Problema 4 [RETO] -->
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <span class="problem-title">Problema 4 [RETO] — Combustión y fracción molar final</span>
+                        <span class="problem-pts">5 pts</span>
+                    </div>
+                    <div class="problem-statement">
+                        En una cámara rígida a \(420\text{ K}\) (donde el agua permanece como vapor), se mezclan \(\text{C}_3\text{H}_8(\text{g})\) a \(1.10\text{ atm}\) y \(\text{O}_2(\text{g})\) a \(4.80\text{ atm}\) para combustión completa:
+                        <div class="eq-box">
+                            \[\text{C}_3\text{H}_8(\text{g}) + 5\text{O}_2(\text{g}) \longrightarrow 3\text{CO}_2(\text{g}) + 4\text{H}_2\text{O}(\text{g})\]
+                        </div>
+                        Determine el reactivo limitante y calcule la fracción molar (\(y_{\text{CO}_2}\)) del dióxido de carbono en la mezcla gaseosa final.
+                    </div>
+                    <label class="field-label" for="resp-p4">Reactivo limitante, balance de presiones/moles y fracción molar y_CO2:</label>
+                    <textarea id="resp-p4" required placeholder="Determine el reactivo limitante y calcule y_CO2 en la mezcla gaseosa final..."></textarea>
+                </article>
+
+                <button type="submit" class="btn btn-submit" id="btn-enviar">Enviar Evaluación y Registrar Bitácora</button>
+                <div class="alert-error" id="error-envio"></div>
+            </form>
+        </div>
+
+        <!-- PASO 3: CONFIRMACIÓN -->
+        <div id="confirm-section">
+            <h2 style="color:var(--success); margin-top:0;">Evaluación Registrada</h2>
+            <p id="resumen-envio"></p>
+            <div class="log-preview" id="bitacora-resumen"></div>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        IUPSM — Química I · Sección A · Corte 2do (20%) · Dr. José Ángel Caldera L.
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN DEL PADRÓN DE LA SECCIÓN A Y ENDPOINT
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwvI1MEpUrqSYWEE9PTr9HlU1w201eUj_MsJselF7F95DvBKZ1iAVqIHtxGWw69Ahdu/exec";
+
+    // Agrega aquí la cédula y nombre de cada estudiante inscrito en la Sección A.
+    // Se comparan normalizados (sin tildes, en mayúsculas y cédula solo dígitos).
+    const PADRON_SECCION_A = [
+        { cedula: "11282631", nombre: "JOSE ANGEL CALDERA LUZARDO" }, // Prueba docente
+        { cedula: "30123456", nombre: "ESTUDIANTE EJEMPLO UNO" },
+        { cedula: "30654321", nombre: "ESTUDIANTE EJEMPLO DOS" }
+    ];
+
+    function normalizarTexto(str) {
+        return (str || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .toUpperCase();
+    }
+
+    function normalizarCedula(ci) {
+        return (ci || "").replace(/\D/g, "").trim();
+    }
+
+    let estudianteActual = null;
+    let evaluacionActiva = false;
+    let timestampInicio = null;
+    let ultimaSalidaMs = null;
+    let eventosPantalla = [];
+
+    function validarIngreso() {
+        const nombreInput = document.getElementById("input-nombre").value;
+        const cedulaInput = document.getElementById("input-cedula").value;
+        const errorBox = document.getElementById("error-acceso");
+
+        const ciNorm = normalizarCedula(cedulaInput);
+        const nomNorm = normalizarTexto(nombreInput);
+
+        if (!ciNorm || !nomNorm) {
+            errorBox.style.display = "block";
+            errorBox.innerText = "Debe ingresar su Nombre y Apellido y su Cédula de Identidad.";
+            return;
+        }
+
+        const inscrito = PADRON_SECCION_A.find(est => est.cedula === ciNorm);
+
+        if (!inscrito) {
+            errorBox.style.display = "block";
+            errorBox.innerHTML = "<strong>Acceso denegado:</strong> La cédula ingresada no figura en el listado oficial de la <strong>Sección A</strong>.";
+            registrarIntentoNoAutorizado(nombreInput.trim(), ciNorm, "Cédula fuera de la Sección A");
+            return;
+        }
+
+        // Coincidencia flexible de nombre (permite segundo nombre/apellido o coincidencia exacta)
+        const partesIngresadas = nomNorm.split(" ").filter(Boolean);
+        const coincideNombre =
+            nomNorm === inscrito.nombre ||
+            partesIngresadas.every(p => p.length > 1 && inscrito.nombre.includes(p));
+
+        if (!coincideNombre) {
+            errorBox.style.display = "block";
+            errorBox.innerHTML = "<strong>Verificación fallida:</strong> El nombre ingresado no coincide con el registro de la cédula en la <strong>Sección A</strong>.";
+            return;
+        }
+
+        estudianteActual = {
+            nombre: nombreInput.trim(),
+            cedula: ciNorm,
+            seccion: "A",
+            asignatura: "Química I",
+            corte: "2do Corte (20%)",
+            lapso: "2026-2"
+        };
+
+        errorBox.style.display = "none";
+        document.getElementById("acceso-section").style.display = "none";
+        document.getElementById("examen-section").style.display = "block";
+        document.getElementById("est-nombre").innerText = estudianteActual.nombre;
+        document.getElementById("est-cedula").innerText = "C.I. " + estudianteActual.cedula;
+
+        evaluacionActiva = true;
+        timestampInicio = new Date().toISOString();
+
+        if (window.MathJax && MathJax.typesetPromise) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    // =========================================================================
+    // 2. REGISTRO DE CAMBIOS DE PANTALLA / PESTAÑA / FOCO
+    // =========================================================================
+    function registrarEventoPantalla(tipo, detalle) {
+        if (!evaluacionActiva) return;
+
+        const ahora = new Date();
+        const registro = {
+            numero: eventosPantalla.length + 1,
+            tipo: tipo,
+            detalle: detalle,
+            timestamp: ahora.toISOString(),
+            horaLocal: ahora.toLocaleTimeString("es-VE")
+        };
+
+        eventosPantalla.push(registro);
+        document.getElementById("contador-salidas").innerText = eventosPantalla.length;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+        if (!evaluacionActiva) return;
+        if (document.hidden) {
+            ultimaSalidaMs = Date.now();
+            registrarEventoPantalla("OCULTA_PESTANA", "El usuario cambió de pestaña o minimizó la ventana.");
+        } else {
+            const fueraSeg = ultimaSalidaMs ? ((Date.now() - ultimaSalidaMs) / 1000).toFixed(1) : "N/D";
+            ultimaSalidaMs = null;
+            registrarEventoPantalla("RETORNO_PESTANA", `Regresó a la evaluación tras ${fueraSeg} s fuera de vista.`);
+        }
+    });
+
+    window.addEventListener("blur", () => {
+        if (!evaluacionActiva || document.hidden) return;
+        registrarEventoPantalla("PERDIDA_FOCO", "La ventana perdió el foco (posible cambio de aplicación o pantalla).");
+    });
+
+    // =========================================================================
+    // 3. ENVÍO DE EVALUACIÓN Y BITÁCORA
+    // =========================================================================
+    async function enviarEvaluacion(event) {
+        event.preventDefault();
+        if (!estudianteActual) return;
+
+        const btnEnviar = document.getElementById("btn-enviar");
+        const errorEnvio = document.getElementById("error-envio");
+        errorEnvio.style.display = "none";
+
+        const respuestas = {
+            problema1: document.getElementById("resp-p1").value.trim(),
+            problema2: document.getElementById("resp-p2").value.trim(),
+            problema3: document.getElementById("resp-p3").value.trim(),
+            problema4: document.getElementById("resp-p4").value.trim()
+        };
+
+        if (!respuestas.problema1 || !respuestas.problema2 || !respuestas.problema3 || !respuestas.problema4) {
+            errorEnvio.style.display = "block";
+            errorEnvio.innerText = "Por favor complete el desarrollo de los 4 problemas antes de enviar.";
+            return;
+        }
+
+        evaluacionActiva = false;
+        btnEnviar.disabled = true;
+        btnEnviar.innerText = "REGISTRANDO EVALUACIÓN...";
+
+        const payload = {
+            tipoRegistro: "EVALUACION_20_CORTE2_SEC_A",
+            estudiante: estudianteActual.nombre,
+            cedula: estudianteActual.cedula,
+            seccion: estudianteActual.seccion,
+            asignatura: estudianteActual.asignatura,
+            corte: estudianteActual.corte,
+            lapso: estudianteActual.lapso,
+            fechaExamen: "07/12/2026",
+            inicioSesion: timestampInicio,
+            finEnvio: new Date().toISOString(),
+            cambiosPantallaTotal: eventosPantalla.length,
+            bitacoraPantalla: eventosPantalla,
+            respuestas: respuestas
+        };
+
+        try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+        } catch (err) {
+            console.error("Error enviando a Apps Script:", err);
+        }
+
+        document.getElementById("examen-section").style.display = "none";
+        document.getElementById("confirm-section").style.display = "block";
+        document.getElementById("resumen-envio").innerHTML =
+            `Se ha procesado el envío de <strong>${estudianteActual.nombre}</strong> (C.I. <strong>${estudianteActual.cedula}</strong>, Sección <strong>${estudianteActual.seccion}</strong>). ` +
+            `Cambios de pantalla registrados: <strong>${eventosPantalla.length}</strong>.`;
+
+        const logHtml = eventosPantalla.length === 0
+            ? "<div>No se registraron cambios de pestaña ni pérdidas de foco durante la prueba.</div>"
+            : eventosPantalla.map(ev =>
+                `<div>#${ev.numero} · <strong>[${ev.horaLocal}]</strong> ${ev.tipo} — ${ev.detalle}</div>`
+            ).join("");
+
+        document.getElementById("bitacora-resumen").innerHTML =
+            `<strong>Bitácora de pantalla capturada:</strong><br><br>${logHtml}`;
+    }
+
+    function registrarIntentoNoAutorizado(nombre, cedula, motivo) {
+        const payload = {
+            tipoRegistro: "INTENTO_NO_AUTORIZADO_SEC_A",
+            estudiante: nombre,
+            cedula: cedula,
+            seccion: "A",
+            motivo: motivo,
+            timestamp: new Date().toISOString()
+        };
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify(payload)
+        }).catch(() => {});
+    }
+</script>
+</body>
+</html>
