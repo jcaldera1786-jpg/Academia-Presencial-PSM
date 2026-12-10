@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Sala de Consultas Efímera SEFAN | PSM</title>
+    <style>
+        :root {
+            --bg: #070d14;
+            --panel: rgba(13, 24, 38, 0.9);
+            --accent: #3498db;
+            --gold: #f1c40f;
+            --purple: #a855f7;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --border: rgba(255, 255, 255, 0.14);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg) url('https://jcaldera1786-jpg.github.io/Academia-Presencial-PSM/quimica-general/herramientas/soluciones/fondo-soluciones.png') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            padding: 16px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--panel);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .status-pill {
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid rgba(46, 204, 113, 0.4);
+            color: var(--success);
+        }
+
+        .ephemeral-notice {
+            background: rgba(52, 152, 219, 0.12);
+            border: 1px dashed rgba(52, 152, 219, 0.45);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.8rem;
+            color: #bae6fd;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .login-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .docente-bar {
+            display: none;
+            background: rgba(241, 196, 15, 0.12);
+            border: 1px solid rgba(241, 196, 15, 0.4);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 540px) {
+            .login-grid { grid-template-columns: 1fr; }
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.94rem;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .messages-box {
+            height: 340px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 0.92rem;
+            line-height: 1.45;
+        }
+
+        .msg-item.docente {
+            background: rgba(241, 196, 15, 0.12);
+            border-left-color: var(--gold);
+        }
+
+        .msg-item.privado {
+            background: rgba(168, 85, 247, 0.15);
+            border-left-color: var(--purple);
+        }
+
+        .msg-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            opacity: 0.8;
+            margin-bottom: 4px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag-docente {
+            color: var(--gold);
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .tag-privado {
+            background: rgba(168, 85, 247, 0.25);
+            border: 1px solid rgba(168, 85, 247, 0.6);
+            color: #e9d5ff;
+            font-size: 0.7rem;
+            padding: 1px 7px;
+            border-radius: 999px;
+            margin-left: 6px;
+        }
+
+        .send-row {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        button {
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent);
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            font-size: 0.76rem;
+            padding: 8px 12px;
+        }
+
+        .btn-danger {
+            background: rgba(231, 76, 60, 0.8);
+            font-size: 0.75rem;
+            padding: 8px 12px;
+        }
+
+        .helper-text {
+            font-size: 0.78rem;
+            opacity: 0.68;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header-bar">
+        <div>
+            <h3 style="margin:0;">💬 Sala de Consultas Efímera — SEFAN</h3>
+            <small style="opacity:0.7;">Consultas rápidas durante la práctica | PSM</small>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <span id="estado-conexion" class="status-pill">● En línea</span>
+            <button class="btn-secondary" onclick="activarRolDocente()">Acceso Docente</button>
+        </div>
+    </div>
+
+    <div class="ephemeral-notice">
+        ⏱️ <b>Canal Volátil (Sin almacenamiento en base de datos):</b> Los mensajes permanecen activos únicamente durante <b>15 minutos</b> para resolver dudas del momento y luego se eliminan automáticamente.
+    </div>
+
+    <div class="login-grid">
+        <input type="text" id="chat-nombre" placeholder="Tu Nombre y Apellido" onchange="guardarIdentidadLocal()">
+        <input type="text" id="chat-cedula" placeholder="Tu Cédula de Identidad (Ej: 28123456)" onchange="guardarIdentidadLocal()">
+    </div>
+
+    <!-- PANEL EXCLUSIVO DOCENTE PARA MENSAJES DIRIGIDOS O LIMPIEZA -->
+    <div id="panel-docente" class="docente-bar">
+        <div style="flex:1; min-width:210px;">
+            <small style="color:var(--gold); font-weight:bold; display:block; margin-bottom:4px;">
+                🎯 Destinatario específico (opcional):
+            </small>
+            <input type="text" id="chat-para-cedula" placeholder="Cédula del estudiante (vacío = toda la sala)">
+        </div>
+        <button class="btn-danger" onclick="limpiarSalaDocente()">🗑️ Vaciar Sala</button>
+    </div>
+
+    <div id="mensajes-lista" class="messages-box">
+        <div style="opacity:0.6; text-align:center; margin-top:120px;">Sincronizando sala de consultas...</div>
+    </div>
+
+    <div class="send-row">
+        <textarea id="chat-texto" rows="2" maxlength="350" placeholder="Escribe tu consulta puntual sobre el ejercicio o cálculo..." onkeydown="manejarEnter(event)"></textarea>
+        <button id="btn-enviar" onclick="enviarMensaje()">Enviar</button>
+    </div>
+
+    <div class="helper-text">
+        <span>Máx. 350 caracteres • Refresco cada 5 s</span>
+        <span><a href="../index.html">⬅ Volver al Simulador SEFAN</a></span>
+    </div>
+</div>
+
+<script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyoinQCa8c7D8SiX9GYATfKk8hNkTbSIKZx15PkEAp-MeuC6UQQMQM_vH5fUPbiUyMppw/exec";
+    const INTERVALO_MS = 5000;
+    const COOLDOWN_MS = 3000;
+
+    let rolActual = "Estudiante";
+    let claveDocenteActiva = "";
+    let ultimoEnvio = 0;
+    let firmaUltimaCarga = "";
+
+    // Cargar identidad guardada localmente o pasada por parámetro URL (?nombre=...&cedula=...)
+    const urlParams = new URLSearchParams(window.location.search);
+    document.getElementById("chat-nombre").value = urlParams.get("nombre") || localStorage.getItem("sefan_nombre") || "";
+    document.getElementById("chat-cedula").value = urlParams.get("cedula") || localStorage.getItem("sefan_cedula") || "";
+
+    function guardarIdentidadLocal() {
+        const nom = document.getElementById("chat-nombre").value.trim();
+        const ced = document.getElementById("chat-cedula").value.trim();
+        if (nom) localStorage.setItem("sefan_nombre", nom);
+        if (ced) localStorage.setItem("sefan_cedula", ced);
+        firmaUltimaCarga = "";
+        cargarMensajes();
+    }
+
+    function escaparHTML(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function activarRolDocente() {
+        const clave = prompt("Ingrese clave de control docente:");
+        if (clave === "LUZ2026") {
+            rolActual = "Docente";
+            claveDocenteActiva = clave;
+            document.getElementById("panel-docente").style.display = "flex";
+            if (!document.getElementById("chat-nombre").value.trim()) {
+                document.getElementById("chat-nombre").value = "Dr. José Ángel Caldera";
+            }
+            if (!document.getElementById("chat-cedula").value.trim()) {
+                document.getElementById("chat-cedula").value = "DOCENTE";
+            }
+            firmaUltimaCarga = "";
+            cargarMensajes();
+            alert("Modo Docente activado: puedes enviar avisos generales o dirigidos a una cédula específica.");
+        } else if (clave !== null) {
+            alert("Clave inválida.");
+        }
+    }
+
+    function manejarEnter(e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            enviarMensaje();
+        }
+    }
+
+    async function cargarMensajes() {
+        const estadoEl = document.getElementById("estado-conexion");
+        const cedulaActual = document.getElementById("chat-cedula").value.trim();
+        const esDoc = rolActual === "Docente" ? "1" : "0";
+
+        try {
+            const url = `${GOOGLE_SCRIPT_URL}?action=getChat&cedula=${encodeURIComponent(cedulaActual)}&esDocente=${esDoc}&_=${Date.now()}`;
+            const resp = await fetch(url);
+            const data = await resp.json();
+
+            if (!data.ok || !Array.isArray(data.mensajes)) return;
+
+            const nuevaFirma = JSON.stringify(data.mensajes.map(m => `${m.id}|${m.paraCedula}|${m.mensaje}`));
+            if (nuevaFirma === firmaUltimaCarga) {
+                estadoEl.innerText = "● En línea";
+                return;
+            }
+            firmaUltimaCarga = nuevaFirma;
+
+            const caja = document.getElementById("mensajes-lista");
+            const estabaAbajo = caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 35;
+
+            if (data.mensajes.length === 0) {
+                caja.innerHTML = `<div style="opacity:0.6; text-align:center; margin-top:120px;">No hay consultas activas en este momento.</div>`;
+            } else {
+                caja.innerHTML = data.mensajes.map(m => {
+                    const esDocente = m.rol === "Docente";
+                    const esPrivado = Boolean(m.paraCedula);
+                    const clases = `msg-item ${esDocente ? "docente" : ""} ${esPrivado ? "privado" : ""}`;
+
+                    return `
+                        <div class="${clases}">
+                            <div class="msg-meta">
+                                <span>
+                                    <b>${escaparHTML(m.nombre)}</b>
+                                    ${m.cedula ? `(${escaparHTML(m.cedula)})` : ""}
+                                    ${esDocente ? `<span class="tag-docente">[DOCENTE]</span>` : ""}
+                                    ${esPrivado ? `<span class="tag-privado">🎯 Para C.I. ${escaparHTML(m.paraCedula)}</span>` : ""}
+                                </span>
+                                <span>${escaparHTML(m.hora)}</span>
+                            </div>
+                            <div>${escaparHTML(m.mensaje)}</div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            estadoEl.innerText = "● En línea";
+            if (estabaAbajo || caja.scrollTop === 0) {
+                caja.scrollTop = caja.scrollHeight;
+            }
+        } catch (err) {
+            estadoEl.innerText = "● Reconectando...";
+        }
+    }
+
+    async function enviarMensaje() {
+        const ahora = Date.now();
+        if (ahora - ultimoEnvio < COOLDOWN_MS) {
+            alert("Espera 3 segundos antes de enviar otro mensaje.");
+            return;
+        }
+
+        const nombre = document.getElementById("chat-nombre").value.trim();
+        const cedula = document.getElementById("chat-cedula").value.trim();
+        const textoInput = document.getElementById("chat-texto");
+        const mensaje = textoInput.value.trim();
+        const paraCedula = rolActual === "Docente"
+            ? document.getElementById("chat-para-cedula").value.trim()
+            : "";
+
+        if (!nombre || !cedula) {
+            alert("Ingresa tu nombre y cédula antes de enviar.");
+            return;
+        }
+        if (!mensaje) return;
+
+        localStorage.setItem("sefan_nombre", nombre);
+        localStorage.setItem("sefan_cedula", cedula);
+
+        const btn = document.getElementById("btn-enviar");
+        btn.disabled = true;
+        ultimoEnvio = ahora;
+
+        try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                body: JSON.stringify({
+                    tipo: "chat",
+                    nombre: nombre,
+                    cedula: cedula,
+                    rol: rolActual,
+                    clave: claveDocenteActiva,
+                    paraCedula: paraCedula,
+                    mensaje: mensaje
+                })
+            });
+
+            textoInput.value = "";
+            firmaUltimaCarga = "";
+            setTimeout(cargarMensajes, 800);
+        } finally {
+            setTimeout(() => {
+                btn.disabled = false;
+            }, COOLDOWN_MS);
+        }
+    }
+
+    async function limpiarSalaDocente() {
+        if (rolActual !== "Docente") return;
+        if (!confirm("¿Vaciar todos los mensajes activos de la sala ahora mismo?")) return;
+
+        await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify({
+                tipo: "chat_limpiar",
+                clave: claveDocenteActiva
+            })
+        });
+
+        firmaUltimaCarga = "";
+        setTimeout(cargarMensajes, 700);
+    }
+
+    cargarMensajes();
+    setInterval(cargarMensajes, INTERVALO_MS);
+</script>
+</body>
+</html>
